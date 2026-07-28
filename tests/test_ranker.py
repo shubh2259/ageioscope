@@ -959,6 +959,22 @@ class RankerTests(unittest.TestCase):
         self.assertEqual(250, requirement["data_sources"])
         self.assertFalse(requirement["functional_requirement_only"])
 
+    def test_log_management_rfp_selects_siem_instead_of_firewall_integration(self) -> None:
+        candidates = [
+            {"page": 30, "line": 1, "text": "Detailed Technical Specifications of Centralized Log Management Solution"},
+            {"page": 30, "line": 2, "text": "The log management platform shall collect and correlate security events."},
+            {"page": 30, "line": 3, "text": "The solution must sustain at least 50,000 events per second (EPS)."},
+            {"page": 30, "line": 4, "text": "It shall support 250 log data sources."},
+            {"page": 31, "line": 1, "text": "The platform should integrate with existing firewall devices."},
+        ]
+
+        draft = build_draft_requirement(candidates)
+
+        self.assertEqual("siem", draft["detected_hardware_type"])
+        self.assertIn("siem", draft["hardware_requirements"])
+        self.assertNotIn("firewall", draft["hardware_requirements"])
+        self.assertEqual(50000, draft["hardware_requirements"]["siem"]["events_per_second"])
+
     def test_multiple_firewall_profiles_use_strictest_sizing(self) -> None:
         candidates = [
             {"page": 84, "line": 1, "text": "Annexure 9: Technical Specifications of Hardware"},

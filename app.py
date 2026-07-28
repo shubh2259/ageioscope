@@ -1434,7 +1434,14 @@ with st.sidebar:
         st.success("Demo RFP loaded. Review the automatic bundle and compliance tabs.")
 
     st.header("1. Solution")
-    solution_label = st.selectbox("What do you want to recommend?", list(HARDWARE_TYPES.values()))
+    pending_solution_type = st.session_state.pop("_pending_solution_type", None)
+    if pending_solution_type in HARDWARE_TYPES:
+        st.session_state["solution_selector_label"] = HARDWARE_TYPES[pending_solution_type]
+    solution_label = st.selectbox(
+        "What do you want to recommend?",
+        list(HARDWARE_TYPES.values()),
+        key="solution_selector_label",
+    )
     selected_solution_type = next(key for key, label in HARDWARE_TYPES.items() if label == solution_label)
 
     st.header("2. Requirement")
@@ -1473,14 +1480,44 @@ with st.sidebar:
                 allowed_extensions=(".pdf",),
             )
             req_payload = tuple((file.safe_name, file.data) for file in validated_req_uploads)
-            if len(req_payload) == 1:
-                extracted_req, st.session_state.requirement_candidates = extract_requirement_from_pdf_bytes(req_payload[0][0], req_payload[0][1])
-            else:
-                extracted_req, st.session_state.requirement_candidates = extract_requirement_from_pdf_package(req_payload)
-            st.session_state.requirement_diagnostics = extraction_diagnostics(
-                st.session_state.requirement_candidates,
-                extracted_req,
+            upload_signature = "|".join(
+                f"{file.safe_name}:{file.sha256}" for file in validated_req_uploads
             )
+            if st.session_state.get("_requirement_cache_signature") == upload_signature:
+                extracted_req = st.session_state.get("_requirement_cache_draft")
+                st.session_state.requirement_candidates = st.session_state.get(
+                    "_requirement_cache_candidates",
+                    [],
+                )
+                st.session_state.requirement_diagnostics = st.session_state.get(
+                    "_requirement_cache_diagnostics",
+                    {},
+                )
+            else:
+                if len(req_payload) == 1:
+                    extracted_req, st.session_state.requirement_candidates = extract_requirement_from_pdf_bytes(req_payload[0][0], req_payload[0][1])
+                else:
+                    extracted_req, st.session_state.requirement_candidates = extract_requirement_from_pdf_package(req_payload)
+                st.session_state.requirement_diagnostics = extraction_diagnostics(
+                    st.session_state.requirement_candidates,
+                    extracted_req,
+                )
+                st.session_state["_requirement_cache_signature"] = upload_signature
+                st.session_state["_requirement_cache_draft"] = extracted_req
+                st.session_state["_requirement_cache_candidates"] = st.session_state.requirement_candidates
+                st.session_state["_requirement_cache_diagnostics"] = st.session_state.requirement_diagnostics
+
+            detected_type = extracted_req.get("detected_hardware_type") if extracted_req else None
+            if (
+                detected_type in HARDWARE_TYPES
+                and st.session_state.get("_auto_selected_upload_signature") != upload_signature
+            ):
+                st.session_state["_auto_selected_upload_signature"] = upload_signature
+                st.session_state.loaded_requirement = extracted_req
+                if detected_type != selected_solution_type:
+                    st.session_state["_pending_solution_type"] = detected_type
+                    st.rerun()
+
             primary_pdf_name, primary_pdf_bytes = req_payload[0]
             st.session_state.rfp_extraction_sheets, st.session_state.rfp_extraction_summary = extract_complete_rfp_details_from_pdf_bytes(primary_pdf_bytes)
             if len(req_payload) > 1:
@@ -1542,13 +1579,12 @@ with st.sidebar:
             detected_type = extracted_req.get("detected_hardware_type")
             if detected_type in HARDWARE_TYPES:
                 st.session_state["last_detected_requirement_type"] = detected_type
-                if detected_type != selected_solution_type:
-                    st.info(
-                        f"PDF detected {HARDWARE_TYPES[detected_type]}, while you are viewing "
-                        f"{HARDWARE_TYPES[selected_solution_type]}. The app will not change your selected hardware automatically."
-                    )
-                else:
-                    st.info(f"Detected requirement type: {HARDWARE_TYPES[detected_type]}.")
+                usable_types = st.session_state.requirement_diagnostics.get("usable_hardware_types", [])
+                usable_labels = [HARDWARE_TYPES[item] for item in usable_types if item in HARDWARE_TYPES]
+                st.info(
+                    f"Detected primary requirement: {HARDWARE_TYPES[detected_type]}. "
+                    f"Usable recommendation sections: {', '.join(usable_labels) or HARDWARE_TYPES[detected_type]}."
+                )
             st.success("Requirement draft extracted. Review values below.")
         except UploadSecurityError as exc:
             write_audit_event("upload_rejected", {"purpose": "requirement_pdf", "reason": str(exc)})

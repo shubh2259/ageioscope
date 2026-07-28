@@ -48,6 +48,7 @@ KEYWORDS = [
     "high availability",
     " ha ",
     "logging",
+    "log management",
     "reporting",
     "centralized management",
     "certification",
@@ -75,7 +76,13 @@ HARDWARE_TYPE_TERMS = {
     "nips": ["nips", "network ips", "intrusion prevention", "ips sensor"],
     "anti_apt": ["anti-apt", "advanced persistent threat", "sandbox", "malware analysis"],
     "ssl_offloader": ["ssl offloader", "ssl offload", "ssl inspection", "tls inspection", "ssl visibility"],
-    "siem": ["siem", "log analytics", "security information and event management"],
+    "siem": [
+        "siem",
+        "log analytics",
+        "log management",
+        "centralized log management",
+        "security information and event management",
+    ],
     "soar": ["soar", "automation", "orchestration"],
     "dam": ["database activity monitoring", " dam "],
     "pam": ["privileged access management", " pam "],
@@ -93,7 +100,13 @@ SECTION_HEADING_TERMS = {
     "nips": ["virtual network intrusion prevention", "network intrusion prevention system", " nips "],
     "anti_apt": ["anti apt", "anti-apt", "advanced persistent threat", "sandbox"],
     "ssl_offloader": ["ssl offloader", "ssl offload", "ssl visibility"],
-    "siem": ["siem", "log analytics", "security information and event management"],
+    "siem": [
+        "siem",
+        "log analytics",
+        "log management",
+        "centralized log management",
+        "security information and event management",
+    ],
     "soar": ["soar", "automation", "orchestration"],
     "dam": ["database activity monitoring", " dam "],
     "pam": ["privileged access management", " pam "],
@@ -129,7 +142,12 @@ OPERATIONAL_SCOPE_MARKERS = [
 SOFTWARE_PLATFORM_TYPES = {"siem", "soar", "dam", "pam", "edr", "email_security", "ztna", "swg"}
 
 EXPLICIT_PLATFORM_TERMS = {
-    "siem": ["siem", "security information and event management"],
+    "siem": [
+        "siem",
+        "log management",
+        "centralized log management",
+        "security information and event management",
+    ],
     "soar": ["soar", "security orchestration"],
     "dam": ["database activity monitoring", " dam "],
     "pam": ["privileged access management", " pim/pam ", " pam "],
@@ -1144,15 +1162,18 @@ def build_draft_requirement(candidates: list[dict]) -> dict:
         ot_soc_requirement["allow_partial_recommendation"] = True
         return ot_soc_requirement
 
-    detected_hardware_type = "firewall" if "firewall" in hardware_types else infer_hardware_type(candidates)
+    inferred_hardware_type = infer_hardware_type(candidates)
+    detected_hardware_type = inferred_hardware_type
     scoped_candidates = section_candidates(candidates, detected_hardware_type)
     draft = build_firewall_requirement(scoped_candidates if detected_hardware_type == "firewall" else candidates)
     if detected_hardware_type == "firewall" and is_long_rfp:
         draft = merge_firewall_profiles(build_firewall_profiles(candidates), draft)
     hardware_requirements = {}
+    section_scores: dict[str, int] = {}
     ignored_hardware_types = []
     for hardware_type in hardware_types:
         hardware_requirement, scoped, rankable_section, functional_section = best_hardware_section_requirement(candidates, hardware_type)
+        section_score, _, _ = hardware_requirement_strength(hardware_requirement, scoped, hardware_type)
         if hardware_type == "firewall" and draft.get("firewall_profiles"):
             hardware_requirement["min_throughput_gbps"] = (
                 draft["mandatory_minimums"].get("firewall_throughput_gbps")
@@ -1175,16 +1196,23 @@ def build_draft_requirement(candidates: list[dict]) -> dict:
                 if not rankable_section:
                     for field in ACTIVE_HARDWARE_FIELDS:
                         hardware_requirement[field] = 0
-                elif hardware_type in SOFTWARE_PLATFORM_TYPES:
-                    for field in ACTIVE_HARDWARE_FIELDS:
-                        hardware_requirement[field] = 0
             if hardware_type in SOFTWARE_PLATFORM_TYPES:
                 hardware_requirement["required_interfaces"] = []
             hardware_requirement["allow_partial_recommendation"] = True
             hardware_requirement["section_candidate_count"] = len(scoped)
             hardware_requirements[hardware_type] = hardware_requirement
+            section_scores[hardware_type] = section_score
         else:
             ignored_hardware_types.append(hardware_type)
+
+    if hardware_requirements:
+        detected_hardware_type = max(
+            hardware_requirements,
+            key=lambda hardware_type: (
+                section_scores.get(hardware_type, 0),
+                hardware_type == inferred_hardware_type,
+            ),
+        )
 
     draft["detected_hardware_type"] = detected_hardware_type
     draft["hardware_requirements"] = hardware_requirements or {

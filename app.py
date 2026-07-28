@@ -1506,6 +1506,13 @@ with st.sidebar:
                 st.session_state["_requirement_cache_draft"] = extracted_req
                 st.session_state["_requirement_cache_candidates"] = st.session_state.requirement_candidates
                 st.session_state["_requirement_cache_diagnostics"] = st.session_state.requirement_diagnostics
+                st.session_state["_detailed_extraction_signature"] = ""
+                st.session_state.rfp_extraction_sheets = {}
+                st.session_state.rfp_extraction_summary = {}
+                st.session_state.boq_df = pd.DataFrame(columns=DEFAULT_BOQ_COLUMNS)
+                st.session_state.reviewed_boq_df = pd.DataFrame(columns=DEFAULT_BOQ_COLUMNS)
+                st.session_state.boq_diagnostics = {}
+                st.session_state.boq_recommendations_df = pd.DataFrame()
 
             detected_type = extracted_req.get("detected_hardware_type") if extracted_req else None
             if (
@@ -1519,63 +1526,83 @@ with st.sidebar:
                     st.rerun()
 
             primary_pdf_name, primary_pdf_bytes = req_payload[0]
-            st.session_state.rfp_extraction_sheets, st.session_state.rfp_extraction_summary = extract_complete_rfp_details_from_pdf_bytes(primary_pdf_bytes)
-            if len(req_payload) > 1:
-                st.session_state.rfp_extraction_summary["package_files_uploaded"] = len(req_payload)
-                st.session_state.rfp_extraction_summary["package_note"] = "Requirement recommendation used all uploaded PDFs; complete extraction workbook is generated from the first PDF only."
-            st.session_state.requirement_summary_pdf_bytes = build_rfp_summary_pdf_bytes(
-                [SourceFile(name=name, data=data) for name, data in req_payload],
-                diagnostics=pd.DataFrame(st.session_state.requirement_candidates),
-                quality_report={
-                    "Status": "Requirement summary generated",
-                    "Confidence": st.session_state.requirement_diagnostics.get("readiness", {}).get("label", "Review required"),
-                    "Final Rows": len(st.session_state.rfp_extraction_sheets.get("BOQ", pd.DataFrame())),
-                    "Raw Candidate Rows": len(st.session_state.requirement_candidates),
-                    "Recommended Action": "Use this summary for RFP orientation. Build the SCM BOQ workbook for final commercial extraction and review.",
-                    "Issues": "Review extracted values before procurement use.",
-                },
+            details_ready = st.session_state.get("_detailed_extraction_signature") == upload_signature
+            detail_button_label = "Rebuild detailed BOQ and extraction workbook" if details_ready else "Build detailed BOQ and extraction workbook"
+            build_details = st.button(
+                detail_button_label,
+                key=f"build_detailed_extraction_{upload_signature[:16]}",
+                help="Runs deep table and BOQ extraction. Large RFPs can take one to two minutes.",
+                disabled=not has_role("analyst", "admin"),
             )
-            register_session_artifact(
-                "requirement_summary",
-                "rfp_summary",
-                "rfp_summary_report.pdf",
-                st.session_state.requirement_summary_pdf_bytes,
-                {"source_files": [name for name, _ in req_payload]},
-            )
-            st.session_state.boq_df = st.session_state.rfp_extraction_sheets.get("BOQ", pd.DataFrame(columns=DEFAULT_BOQ_COLUMNS))
-            st.session_state.llm_extraction_diagnostics = {"enabled": False}
-            if enable_llm_extraction:
-                pages_for_llm = st.session_state.rfp_extraction_sheets.get("Page Text", pd.DataFrame())
-                try:
-                    secret_api_key = st.secrets.get("OPENAI_API_KEY", "")
-                except Exception:
-                    secret_api_key = ""
-                llm_boq_df, llm_diagnostics = extract_boq_with_llm(
-                    pages_df=pages_for_llm,
-                    api_key=llm_api_key or os.getenv("OPENAI_API_KEY") or secret_api_key or None,
-                    model=llm_model,
+            if build_details:
+                with st.spinner("Deep-extracting tables and BOQ rows. Recommendation results remain cached..."):
+                    st.session_state.rfp_extraction_sheets, st.session_state.rfp_extraction_summary = extract_complete_rfp_details_from_pdf_bytes(primary_pdf_bytes)
+                    if len(req_payload) > 1:
+                        st.session_state.rfp_extraction_summary["package_files_uploaded"] = len(req_payload)
+                        st.session_state.rfp_extraction_summary["package_note"] = "Requirement recommendation used all uploaded PDFs; complete extraction workbook is generated from the first PDF only."
+                    st.session_state.boq_df = st.session_state.rfp_extraction_sheets.get("BOQ", pd.DataFrame(columns=DEFAULT_BOQ_COLUMNS))
+                    st.session_state.llm_extraction_diagnostics = {"enabled": False}
+                    if enable_llm_extraction:
+                        pages_for_llm = st.session_state.rfp_extraction_sheets.get("Page Text", pd.DataFrame())
+                        try:
+                            secret_api_key = st.secrets.get("OPENAI_API_KEY", "")
+                        except Exception:
+                            secret_api_key = ""
+                        llm_boq_df, llm_diagnostics = extract_boq_with_llm(
+                            pages_df=pages_for_llm,
+                            api_key=llm_api_key or os.getenv("OPENAI_API_KEY") or secret_api_key or None,
+                            model=llm_model,
+                        )
+                        st.session_state.llm_extraction_diagnostics = llm_diagnostics
+                        if not llm_boq_df.empty:
+                            st.session_state.boq_df = pd.concat([st.session_state.boq_df, llm_boq_df], ignore_index=True)
+                            st.session_state.rfp_extraction_sheets["BOQ"] = st.session_state.boq_df
+                            st.session_state.rfp_extraction_sheets["LLM BOQ"] = llm_boq_df
+                    st.session_state.boq_diagnostics = {
+                        "page_count": st.session_state.rfp_extraction_summary.get("page_count", 0),
+                        "rows": len(st.session_state.boq_df),
+                        "pages_with_boq_hits": st.session_state.rfp_extraction_summary.get("boq_pages_with_boq_hits", []),
+                        "categories": [
+                            item.strip()
+                            for item in str(st.session_state.rfp_extraction_summary.get("categories_detected", "")).split(",")
+                            if item.strip()
+                        ],
+                        "high_confidence_rows": st.session_state.rfp_extraction_summary.get("boq_high_confidence_rows", 0),
+                        "medium_confidence_rows": st.session_state.rfp_extraction_summary.get("boq_medium_confidence_rows", 0),
+                        "low_confidence_rows": st.session_state.rfp_extraction_summary.get("boq_low_confidence_rows", 0),
+                    }
+                    st.session_state.reviewed_boq_df = st.session_state.boq_df.copy()
+                    st.session_state.boq_recommendations_df = pd.DataFrame()
+                    st.session_state["_detailed_extraction_signature"] = upload_signature
+                    details_ready = True
+
+            summary_signature = f"{upload_signature}:{'detailed' if details_ready else 'quick'}"
+            if st.session_state.get("_requirement_summary_signature") != summary_signature:
+                st.session_state.requirement_summary_pdf_bytes = build_rfp_summary_pdf_bytes(
+                    [SourceFile(name=name, data=data) for name, data in req_payload],
+                    diagnostics=pd.DataFrame(st.session_state.requirement_candidates),
+                    quality_report={
+                        "Status": "Detailed extraction complete" if details_ready else "Fast requirement summary generated",
+                        "Confidence": st.session_state.requirement_diagnostics.get("readiness", {}).get("label", "Review required"),
+                        "Final Rows": len(st.session_state.boq_df) if details_ready else 0,
+                        "Raw Candidate Rows": len(st.session_state.requirement_candidates),
+                        "Recommended Action": "Review recommendations now; run detailed BOQ extraction when commercial outputs are required.",
+                        "Issues": "Review extracted values before procurement use.",
+                    },
                 )
-                st.session_state.llm_extraction_diagnostics = llm_diagnostics
-                if not llm_boq_df.empty:
-                    st.session_state.boq_df = pd.concat([st.session_state.boq_df, llm_boq_df], ignore_index=True)
-                    st.session_state.rfp_extraction_sheets["BOQ"] = st.session_state.boq_df
-                    st.session_state.rfp_extraction_sheets["LLM BOQ"] = llm_boq_df
-            st.session_state.boq_diagnostics = {
-                "page_count": st.session_state.rfp_extraction_summary.get("page_count", 0),
-                "rows": st.session_state.rfp_extraction_summary.get("boq_rows", 0),
-                "pages_with_boq_hits": st.session_state.rfp_extraction_summary.get("boq_pages_with_boq_hits", []),
-                "categories": [
-                    item.strip()
-                    for item in str(st.session_state.rfp_extraction_summary.get("categories_detected", "")).split(",")
-                    if item.strip()
-                ],
-                "high_confidence_rows": st.session_state.rfp_extraction_summary.get("boq_high_confidence_rows", 0),
-                "medium_confidence_rows": st.session_state.rfp_extraction_summary.get("boq_medium_confidence_rows", 0),
-                "low_confidence_rows": st.session_state.rfp_extraction_summary.get("boq_low_confidence_rows", 0),
-            }
-            st.session_state.boq_diagnostics["rows"] = len(st.session_state.boq_df)
-            st.session_state.reviewed_boq_df = st.session_state.boq_df.copy()
-            st.session_state.boq_recommendations_df = pd.DataFrame()
+                register_session_artifact(
+                    "requirement_summary",
+                    "rfp_summary",
+                    "rfp_summary_report.pdf",
+                    st.session_state.requirement_summary_pdf_bytes,
+                    {"source_files": [name for name, _ in req_payload], "detailed_extraction": details_ready},
+                )
+                st.session_state["_requirement_summary_signature"] = summary_signature
+
+            if not details_ready:
+                st.caption(
+                    "Fast recommendation mode is active. Deep BOQ/table extraction is deferred so ranking appears first."
+                )
             detected_type = extracted_req.get("detected_hardware_type")
             if detected_type in HARDWARE_TYPES:
                 st.session_state["last_detected_requirement_type"] = detected_type

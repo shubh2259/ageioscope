@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,8 @@ DB_PATH = APP_DIR / "product_databases" / "catalog_index.sqlite3"
 PRODUCTS_PATH = APP_DIR / "data" / "products_seed.json"
 OFFICIAL_PRODUCTS_PATH = APP_DIR / "data" / "official_open_products.json"
 HARDWARE_PATH = APP_DIR / "data" / "security_hardware_catalog.json"
+SQLITE_BUSY_TIMEOUT_MS = 60_000
+_CATALOG_WRITE_LOCK = threading.RLock()
 
 def load_json(path: Path, default: Any) -> Any:
     if not path.exists():
@@ -83,88 +86,103 @@ def row_search_text(kind: str, row: dict[str, Any]) -> str:
     return " ".join(str(part or "") for part in parts)
 
 
-def connect(path: Path = DB_PATH) -> sqlite3.Connection:
+def connect(path: Path | None = None) -> sqlite3.Connection:
+    path = Path(path or DB_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=SQLITE_BUSY_TIMEOUT_MS / 1000)
     conn.row_factory = sqlite3.Row
+    conn.execute(f"PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}")
     return conn
 
 
 def init_db(conn: sqlite3.Connection) -> None:
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS catalog_records (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            kind TEXT NOT NULL,
-            hardware_type TEXT,
-            manufacturer TEXT NOT NULL,
-            model TEXT NOT NULL,
-            trusted INTEGER NOT NULL,
-            review_status TEXT,
-            extraction_confidence TEXT,
-            source_url TEXT,
-            primary_value REAL NOT NULL,
-            row_json TEXT NOT NULL,
-            search_text TEXT NOT NULL,
-            updated_at INTEGER NOT NULL
+    with _CATALOG_WRITE_LOCK:
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute("PRAGMA synchronous = NORMAL")
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS catalog_records (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                hardware_type TEXT,
+                manufacturer TEXT NOT NULL,
+                model TEXT NOT NULL,
+                trusted INTEGER NOT NULL,
+                review_status TEXT,
+                extraction_confidence TEXT,
+                source_url TEXT,
+                primary_value REAL NOT NULL,
+                row_json TEXT NOT NULL,
+                search_text TEXT NOT NULL,
+                updated_at INTEGER NOT NULL
+            )
+            """
         )
-        """
-    )
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_kind_type ON catalog_records(kind, hardware_type)")
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_trusted ON catalog_records(trusted)")
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_vendor_model ON catalog_records(manufacturer, model)")
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_primary ON catalog_records(primary_value)")
-    try:
-        conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS catalog_fts USING fts5(manufacturer, model, search_text, content='catalog_records', content_rowid='id')")
-    except sqlite3.OperationalError:
-        pass
-    conn.commit()
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_kind_type ON catalog_records(kind, hardware_type)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_trusted ON catalog_records(trusted)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_vendor_model ON catalog_records(manufacturer, model)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_catalog_primary ON catalog_records(primary_value)")
+        try:
+            conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS catalog_fts USING fts5(manufacturer, model, search_text, content='catalog_records', content_rowid='id')")
+        except sqlite3.OperationalError as exc:
+            if "fts5" not in str(exc).lower():
+                raise
+        conn.commit()
 
 
 def rebuild_catalog_index() -> dict[str, Any]:
     started = time.time()
-    conn = connect()
-    init_db(conn)
-    conn.execute("DELETE FROM catalog_records")
-    try:
-        conn.execute("DELETE FROM catalog_fts")
-    except sqlite3.OperationalError:
-        pass
-    inserted = 0
-    for kind, rows in (("firewall", firewall_products()), ("hardware", hardware_products())):
-        for row in rows:
-            record = (
-                kind,
-                row.get("hardware_type") if kind == "hardware" else "firewall",
-                str(row.get("manufacturer") or "Unknown"),
-                str(row.get("model") or "Unknown"),
-                1 if trusted_record(row) else 0,
-                str(row.get("review_status") or ""),
-                str(row.get("extraction_confidence") or ""),
-                str(row.get("source_url") or ""),
-                primary_value(kind, row),
-                json.dumps(row, ensure_ascii=False),
-                row_search_text(kind, row),
-                int(time.time()),
-            )
-            cur = conn.execute(
-                """
-                INSERT INTO catalog_records
-                (kind, hardware_type, manufacturer, model, trusted, review_status, extraction_confidence, source_url, primary_value, row_json, search_text, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                record,
-            )
+    with _CATALOG_WRITE_LOCK:
+        conn = connect()
+        try:
+            init_db(conn)
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("DELETE FROM catalog_records")
             try:
-                conn.execute(
-                    "INSERT INTO catalog_fts(rowid, manufacturer, model, search_text) VALUES (?, ?, ?, ?)",
-                    (cur.lastrowid, record[2], record[3], record[10]),
-                )
-            except sqlite3.OperationalError:
-                pass
-            inserted += 1
-    conn.commit()
-    conn.close()
+                conn.execute("DELETE FROM catalog_fts")
+            except sqlite3.OperationalError as exc:
+                if "no such table" not in str(exc).lower():
+                    raise
+            inserted = 0
+            for kind, rows in (("firewall", firewall_products()), ("hardware", hardware_products())):
+                for row in rows:
+                    record = (
+                        kind,
+                        row.get("hardware_type") if kind == "hardware" else "firewall",
+                        str(row.get("manufacturer") or "Unknown"),
+                        str(row.get("model") or "Unknown"),
+                        1 if trusted_record(row) else 0,
+                        str(row.get("review_status") or ""),
+                        str(row.get("extraction_confidence") or ""),
+                        str(row.get("source_url") or ""),
+                        primary_value(kind, row),
+                        json.dumps(row, ensure_ascii=False),
+                        row_search_text(kind, row),
+                        int(time.time()),
+                    )
+                    cur = conn.execute(
+                        """
+                        INSERT INTO catalog_records
+                        (kind, hardware_type, manufacturer, model, trusted, review_status, extraction_confidence, source_url, primary_value, row_json, search_text, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        record,
+                    )
+                    try:
+                        conn.execute(
+                            "INSERT INTO catalog_fts(rowid, manufacturer, model, search_text) VALUES (?, ?, ?, ?)",
+                            (cur.lastrowid, record[2], record[3], record[10]),
+                        )
+                    except sqlite3.OperationalError as exc:
+                        if "no such table" not in str(exc).lower():
+                            raise
+                    inserted += 1
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
     return {"rows_indexed": inserted, "seconds": round(time.time() - started, 2), "db_path": str(DB_PATH)}
 
 
@@ -179,13 +197,16 @@ def catalog_counts() -> dict[str, Any]:
 
 
 def ensure_catalog_index() -> dict[str, Any]:
-    conn = connect()
-    init_db(conn)
-    count = conn.execute("SELECT COUNT(*) FROM catalog_records").fetchone()[0]
-    conn.close()
-    if count == 0:
-        return rebuild_catalog_index()
-    return {"rows_indexed": count, "db_path": str(DB_PATH), "reused": True}
+    with _CATALOG_WRITE_LOCK:
+        conn = connect()
+        try:
+            init_db(conn)
+            count = conn.execute("SELECT COUNT(*) FROM catalog_records").fetchone()[0]
+        finally:
+            conn.close()
+        if count == 0:
+            return rebuild_catalog_index()
+        return {"rows_indexed": count, "db_path": str(DB_PATH), "reused": True}
 
 
 def load_catalog_rows(

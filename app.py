@@ -1338,6 +1338,7 @@ official_open_products = load_json(OFFICIAL_OPEN_PRODUCTS_PATH)
 json_default_products = merge_products(seed_products, official_open_products)
 json_security_hardware_products = load_json(SECURITY_HARDWARE_PATH)
 try:
+    effective_catalog_backend = catalog_backend
     if catalog_backend == "SQLite trusted catalog":
         default_products = load_catalog_rows(kind="firewall", trust_view="Trusted only")
         security_hardware_products = load_catalog_rows(kind="hardware", trust_view="Trusted only")
@@ -1349,6 +1350,7 @@ try:
         security_hardware_products = json_security_hardware_products
 except Exception as exc:
     st.warning(f"SQLite catalog backend unavailable, falling back to JSON catalogs: {exc}")
+    effective_catalog_backend = "JSON files (temporary fallback)"
     default_products = json_default_products
     security_hardware_products = json_security_hardware_products
 
@@ -1370,9 +1372,9 @@ if os.getenv("AUTO_REFRESH_SOURCES", "").lower() in {"1", "true", "yes"}:
             except Exception as exc:
                 st.warning(f"Automatic source refresh failed: {exc}")
 
-if st.session_state.get("catalog_backend") != catalog_backend:
+if st.session_state.get("catalog_backend") != effective_catalog_backend:
     st.session_state.products = default_products
-    st.session_state.catalog_backend = catalog_backend
+    st.session_state.catalog_backend = effective_catalog_backend
 elif "products" not in st.session_state:
     st.session_state.products = default_products
 if "datasheet_candidates" not in st.session_state:

@@ -2293,6 +2293,48 @@ with metric_cols[4]:
     readiness_helper = readiness["status"] if active_is_firewall else "Official hardware catalog"
     render_kpi_card("Data readiness", readiness_label, readiness_helper, "green" if active_is_firewall and readiness["score"] >= 85 else "amber")
 
+with st.container(border=True):
+    st.markdown("### Automatic RFP Recommendations")
+    if auto_recommendation_rows:
+        st.caption(
+            "All usable hardware sections detected in the uploaded PDF are ranked here. "
+            "Use the left hardware selector only to inspect one result in detail."
+        )
+        auto_df = pd.DataFrame(auto_recommendation_rows)
+        st.dataframe(auto_df, width="stretch", hide_index=True)
+        auto_ready = int((auto_df["Status"] == "Recommended").sum()) if not auto_df.empty else 0
+        auto_cols = st.columns(3)
+        with auto_cols[0]:
+            render_kpi_card("Detected hardware", len(auto_df), "From uploaded PDF", "blue")
+        with auto_cols[1]:
+            render_kpi_card(
+                "Ready recommendations",
+                auto_ready,
+                "Trusted compliant results",
+                "green" if auto_ready == len(auto_df) else "amber",
+            )
+        with auto_cols[2]:
+            render_kpi_card(
+                "Needs review",
+                len(auto_df) - auto_ready,
+                "Closest-fit or missing values",
+                "red" if len(auto_df) - auto_ready else "green",
+            )
+    elif req_pdfs:
+        diagnostics = st.session_state.get("requirement_diagnostics", {})
+        mentioned_labels = [
+            HARDWARE_TYPES[item]
+            for item in diagnostics.get("detected_hardware_types", [])
+            if item in HARDWARE_TYPES
+        ]
+        st.warning(
+            "The PDF was read, but it did not produce a usable hardware requirement section for automatic ranking. "
+            f"Mentioned hardware: {', '.join(mentioned_labels) or 'none detected'}. "
+            "Open PDF extraction diagnostics in the left panel to review missing specification values."
+        )
+    else:
+        st.info("Upload one or more RFP PDFs to generate automatic recommendations for every detected hardware category.")
+
 with st.expander("Export, compliance, and project tools", expanded=False):
     downloads = st.columns(4)
     if active_is_firewall:
@@ -2468,20 +2510,6 @@ tabs = st.tabs(["Decision", "Charts", "Bundle", "Readiness", "Sources", "India",
 
 with tabs[0]:
     st.subheader(f"Unified Recommendation: {active_label}")
-    if auto_recommendation_rows:
-        st.markdown("### Auto Recommendations From Uploaded PDF")
-        st.caption("AegisScope detected every usable hardware section in the PDF and ranked each one automatically. The left hardware selector is now only for drilling into a single section.")
-        auto_df = pd.DataFrame(auto_recommendation_rows)
-        st.dataframe(auto_df, width="stretch", hide_index=True)
-        auto_ready = int((auto_df["Status"] == "Recommended").sum()) if not auto_df.empty else 0
-        auto_cols = st.columns(3)
-        with auto_cols[0]:
-            render_kpi_card("Detected hardware", len(auto_df), "From uploaded PDF", "blue")
-        with auto_cols[1]:
-            render_kpi_card("Ready recommendations", auto_ready, "Trusted compliant results", "green" if auto_ready == len(auto_df) else "amber")
-        with auto_cols[2]:
-            render_kpi_card("Needs review", len(auto_df) - auto_ready, "Closest-fit or missing values", "red" if len(auto_df) - auto_ready else "green")
-
     st.markdown(
         f"""
         <div class="kpi-card">

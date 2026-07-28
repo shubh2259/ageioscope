@@ -1,0 +1,938 @@
+[
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "waf",
+    "url": "https://www.barracuda.com/products/application-protection/web-application-firewall/models",
+    "source_type": "Official model page",
+    "use_for": "Barracuda WAF appliance model throughput and sizing",
+    "priority": "high"
+  },
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "waf",
+    "url": "https://assets.barracuda.com/assets/docs/dms/Barracuda_Web_Application_Firewall_DS_Hardware_US.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Barracuda WAF hardware datasheet",
+    "priority": "high"
+  },
+  {
+    "vendor": "Imperva",
+    "hardware_type": "waf",
+    "url": "https://www.imperva.com/resources/datasheets/Web-Application-Firewall-WAF-Gateway.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Imperva WAF Gateway appliance specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "F5",
+    "hardware_type": "waf",
+    "url": "https://www.f5.com/pdf/data-sheet/big-ip-advanced-waf-datasheet.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "F5 Advanced WAF platform sizing",
+    "priority": "high"
+  },
+  {
+    "vendor": "Vectra AI",
+    "hardware_type": "ndr",
+    "url": "https://www.vectra.ai/resources/appliance-sensor-specifications",
+    "source_type": "Official product specifications",
+    "use_for": "Vectra NDR sensor throughput and appliance specs",
+    "priority": "high"
+  },
+  {
+    "vendor": "ExtraHop",
+    "hardware_type": "ndr",
+    "url": "https://www.extrahop.com/resources/datasheets/eda-6370",
+    "source_type": "Official datasheet",
+    "use_for": "ExtraHop RevealX EDA appliance specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Radware",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.radware.com/Products/DefensePro-Models/",
+    "source_type": "Official product page",
+    "use_for": "Radware DefensePro anti-DDoS family and official datasheet lookup",
+    "priority": "high"
+  },
+  {
+    "vendor": "A10 Networks",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.a10networks.com/products/thunder-tps/",
+    "source_type": "Official product page",
+    "use_for": "A10 Thunder TPS anti-DDoS product family",
+    "priority": "high"
+  },
+  {
+    "vendor": "NETSCOUT",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.netscout.com/product/netscout-aed",
+    "source_type": "Official product page",
+    "use_for": "NETSCOUT Arbor Edge Defense anti-DDoS platform",
+    "priority": "medium"
+  },
+  {
+    "vendor": "NetScaler",
+    "hardware_type": "ssl_offloader",
+    "url": "https://docs.netscaler.com/en-us/citrix-adc/current-release/ssl.html",
+    "source_type": "Official documentation",
+    "use_for": "NetScaler SSL offload capability and appliance lookup",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Splunk",
+    "hardware_type": "siem",
+    "url": "https://www.splunk.com/en_us/products/enterprise-security.html",
+    "source_type": "Official product page",
+    "use_for": "SIEM feature and platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "IBM",
+    "hardware_type": "siem",
+    "url": "https://www.ibm.com/qradar",
+    "source_type": "Official product page",
+    "use_for": "QRadar SIEM feature and platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "CyberArk",
+    "hardware_type": "pam",
+    "url": "https://www.cyberark.com/products/privileged-access-manager/",
+    "source_type": "Official product page",
+    "use_for": "PAM platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Delinea",
+    "hardware_type": "pam",
+    "url": "https://delinea.com/products/secret-server",
+    "source_type": "Official product page",
+    "use_for": "PAM platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Zscaler",
+    "hardware_type": "ztna",
+    "url": "https://www.zscaler.com/products-and-solutions/zscaler-private-access",
+    "source_type": "Official product page",
+    "use_for": "ZTNA platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Netskope",
+    "hardware_type": "swg",
+    "url": "https://www.netskope.com/products/next-gen-swg",
+    "source_type": "Official product page",
+    "use_for": "Secure Web Gateway platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Proofpoint",
+    "hardware_type": "email_security",
+    "url": "https://www.proofpoint.com/us/products/email-protection",
+    "source_type": "Official product page",
+    "use_for": "Email security platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Trellix",
+    "hardware_type": "edr",
+    "url": "https://www.trellix.com/assets/docs/solution-briefs/trellix-endpoint-security-solution-brief.pdf",
+    "source_type": "Official solution brief PDF",
+    "use_for": "Endpoint security / EDR platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "CrowdStrike",
+    "hardware_type": "edr",
+    "url": "https://www.crowdstrike.com/products/endpoint-security/falcon-insight-edr/",
+    "source_type": "Official product page",
+    "use_for": "EDR platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Fortinet",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortiddos.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "FortiDDoS appliance throughput and mitigation specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Fortinet",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.fortinet.com/uk/products/ddos/fortiddos",
+    "source_type": "Official product page",
+    "use_for": "FortiDDoS product family and datasheet lookup",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Radware",
+    "hardware_type": "waf",
+    "url": "https://www.radware.com/products/appwall-models/",
+    "source_type": "Official technical specifications",
+    "use_for": "Radware AppWall WAF models and technical specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Radware",
+    "hardware_type": "waf",
+    "url": "https://www.radware.com/getattachment/734f160b-a294-43de-a64c-065073a69e04/AppWall_Tech_Specs-FINAL.pdf.aspx",
+    "source_type": "Official technical specs PDF",
+    "use_for": "Radware AppWall throughput licenses, interfaces, and connection specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "NETSCOUT",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.netscout.com/sites/default/files/2021-08/SECPDS_013_EN-2107%20-%20NETSCOUT%20Arbor%20Edge%20Defense.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Arbor Edge Defense inspected throughput and DDoS prevention specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Trend Micro",
+    "hardware_type": "nips",
+    "url": "https://www.trendmicro.com/en_us/business/products/network/intrusion-prevention.html?id=361",
+    "source_type": "Official product page",
+    "use_for": "TippingPoint NIPS platform and official datasheet lookup",
+    "priority": "medium"
+  },
+  {
+    "vendor": "NetScaler",
+    "hardware_type": "ssl_offloader",
+    "url": "https://docs.netscaler.com/en-us/netscaler-hardware-platforms/mpx/datasheets",
+    "source_type": "Official hardware datasheet index",
+    "use_for": "NetScaler MPX appliance datasheets and SSL/application delivery specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "NetScaler",
+    "hardware_type": "waf",
+    "url": "https://docs.netscaler.com/en-us/citrix-adc/current-release/application-firewall/stats-and-reports.html",
+    "source_type": "Official documentation",
+    "use_for": "NetScaler Web App Firewall capability and reporting evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "F5",
+    "hardware_type": "ssl_offloader",
+    "url": "https://www.f5.com/resources/datasheets",
+    "source_type": "Official datasheet index",
+    "use_for": "F5 BIG-IP SSL Orchestrator, ADC, WAF, and AFM datasheet lookup",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Netskope",
+    "hardware_type": "swg",
+    "url": "https://docs.netskope.com/en/about-netskope-secure-web-gateway/",
+    "source_type": "Official documentation",
+    "use_for": "Netskope Secure Web Gateway features and steering modes",
+    "priority": "medium"
+  },
+  {
+    "vendor": "SonicWall",
+    "hardware_type": "ztna",
+    "url": "https://www.sonicwall.com/products/remote-access/secure-mobile-access-sma-100-series",
+    "source_type": "Official product page",
+    "use_for": "SonicWall SMA secure access, WAF, endpoint control, and remote access platform evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "SonicWall",
+    "hardware_type": "ztna",
+    "url": "https://www.sonicwall.com/medialibrary/en/datasheet/secure-mobile-access-100-series.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "SonicWall SMA 100 Series secure access appliance specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "SonicWall",
+    "hardware_type": "email_security",
+    "url": "https://www.sonicwall.com/products/cloud-security/cloud-app-security",
+    "source_type": "Official product page",
+    "use_for": "SonicWall Cloud App Security email, SaaS, and cloud application protection evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "SonicWall",
+    "hardware_type": "firewall",
+    "url": "https://www.sonicwall.com/medialibrary/en/datasheet/sonicwall-product-line-brochure.pdf",
+    "source_type": "Official product line PDF",
+    "use_for": "SonicWall firewall, cloud app security, secure mobile access, and email security product families",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Sophos",
+    "hardware_type": "ztna",
+    "url": "https://www.sophos.com/en-us/products/zero-trust-network-access",
+    "source_type": "Official product page",
+    "use_for": "Sophos ZTNA product capabilities and deployment evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Sophos",
+    "hardware_type": "ztna",
+    "url": "https://www.sophos.com/en-us/products/zero-trust-network-access/tech-specs",
+    "source_type": "Official technical specifications",
+    "use_for": "Sophos ZTNA technical specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Sophos",
+    "hardware_type": "edr",
+    "url": "https://assets.sophos.com/X24WTUEQ/at/rvpw9kwpprsnbjhrqqjchpz/sophos-xdr-ds.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Sophos XDR endpoint detection and response platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "WatchGuard",
+    "hardware_type": "firewall",
+    "url": "https://www.watchguard.com/help/docs/help-center/en-US/Content/en-US/Hardware-Guides/firebox-m295-395-495-595-695-hardware-guide.html",
+    "source_type": "Official hardware guide",
+    "use_for": "WatchGuard Firebox M-Series appliance hardware specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "WatchGuard",
+    "hardware_type": "firewall",
+    "url": "https://www.watchguard.com/help/docs/help-center/en-US/Content/en-US/Hardware-Guides/intro/firebox-hardware-guides.html",
+    "source_type": "Official hardware guide index",
+    "use_for": "WatchGuard Firebox hardware guide family coverage",
+    "priority": "medium"
+  },
+  {
+    "vendor": "WatchGuard",
+    "hardware_type": "pam",
+    "url": "https://www.watchguard.com/wgrd-products/authpoint",
+    "source_type": "Official product page",
+    "use_for": "WatchGuard AuthPoint MFA and identity access evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "WatchGuard",
+    "hardware_type": "edr",
+    "url": "https://www.watchguard.com/help/docs/help-center/en-US/Content/en-US/Endpoint-Security/troubleshooting/test-endpoint-soft.html",
+    "source_type": "Official documentation",
+    "use_for": "WatchGuard Endpoint Security platform evidence",
+    "priority": "low"
+  },
+  {
+    "vendor": "Cisco",
+    "hardware_type": "firewall",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-1200-series-ds.html",
+    "source_type": "Official datasheet",
+    "use_for": "Cisco Secure Firewall 1200 Series specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Cisco",
+    "hardware_type": "firewall",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-4200-ds.html",
+    "source_type": "Official datasheet",
+    "use_for": "Cisco Secure Firewall 4200 Series specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Cisco",
+    "hardware_type": "swg",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/security/content-security-management-appliance/datasheet-c78-729630.html",
+    "source_type": "Official datasheet",
+    "use_for": "Cisco Secure Email/Web management appliance and content security platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Cisco",
+    "hardware_type": "swg",
+    "url": "https://www.cisco.com/site/uk/en/products/security/secure-web-appliance/index.html",
+    "source_type": "Official product page",
+    "use_for": "Cisco Secure Web Appliance product evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Juniper",
+    "hardware_type": "anti_apt",
+    "url": "https://www.juniper.net/us/en/products/security/advanced-threat-prevention/advanced-threat-prevention-appliance-datasheet.html",
+    "source_type": "Official datasheet",
+    "use_for": "Juniper Advanced Threat Prevention appliance evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Juniper",
+    "hardware_type": "anti_apt",
+    "url": "https://www.juniper.net/content/dam/www/assets/datasheets/us/en/security/advanced-threat-prevention-appliance-datasheet.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Juniper Advanced Threat Prevention appliance PDF specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Juniper",
+    "hardware_type": "ztna",
+    "url": "https://www.juniper.net/us/en/products/security/secure-edge-datasheet.html",
+    "source_type": "Official datasheet",
+    "use_for": "Juniper Secure Edge ZTNA/SASE evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Juniper",
+    "hardware_type": "swg",
+    "url": "https://www.juniper.net/content/dam/www/assets/datasheets/us/en/security/secure-edge-datasheet.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Juniper Secure Edge SWG/SASE PDF evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Juniper",
+    "hardware_type": "firewall",
+    "url": "https://www.juniper.net/us/en/products/security/srx-series/srx1500-firewall-datasheet.html",
+    "source_type": "Official datasheet",
+    "use_for": "Juniper SRX1500 firewall specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Juniper",
+    "hardware_type": "firewall",
+    "url": "https://www.juniper.net/us/en/products/security/srx-series/srx5400-srx5600-srx5800-firewall-datasheet.html",
+    "source_type": "Official datasheet",
+    "use_for": "Juniper SRX5400/SRX5600/SRX5800 firewall specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "waf",
+    "url": "https://assets.barracuda.com/assets/docs/dms/Barracuda_Web_Application_Firewall_DS_US.html",
+    "source_type": "Official datasheet",
+    "use_for": "Barracuda Web Application Firewall specifications and deployment evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.barracuda.com/products/application-protection/web-application-firewall/features",
+    "source_type": "Official product page",
+    "use_for": "Barracuda WAF DDoS protection feature evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "swg",
+    "url": "https://assets.barracuda.com/assets/docs/dms/DS_Web-Security-Gateway_EN.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Barracuda Web Security Gateway specifications",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "swg",
+    "url": "https://assets.barracuda.com/assets/docs/dms/Barracuda_Web_Security_Gateway_TDS_US.pdf",
+    "source_type": "Official technical datasheet PDF",
+    "use_for": "Barracuda Web Security Gateway technical specifications",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "email_security",
+    "url": "https://assets.barracuda.com/assets/docs/dms/DS_Email_Protection_US.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Barracuda Email Protection platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Barracuda",
+    "hardware_type": "email_security",
+    "url": "https://assets.barracuda.com/assets/docs/dms/DS_Email-Gateway-Defense_US.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Barracuda Email Gateway Defense specifications",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Forcepoint",
+    "hardware_type": "firewall",
+    "url": "https://www.forcepoint.com/sites/default/files/resources/datasheets/datasheet_forcepoint_ngfw_en_1_0_0_0_0_0_0.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Forcepoint Next Generation Firewall platform, firewall/VPN, IPS, SD-WAN, and ZTNA connector evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Forcepoint",
+    "hardware_type": "firewall",
+    "url": "https://www.forcepoint.com/sites/default/files/2025-10/datasheet-network-security-platform-130-series-en.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Forcepoint Network Security Platform 130 Series appliance specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Forcepoint",
+    "hardware_type": "firewall",
+    "url": "https://www.forcepoint.com/sites/default/files/resources/datasheets/datasheet_forcepoint_ngfw_1400_series_en_0_0_1.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Forcepoint NGFW 1400 Series appliance specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Forcepoint",
+    "hardware_type": "swg",
+    "url": "https://www.forcepoint.com/sites/default/files/resources/datasheets/datasheet-forcepoint-one-swg-en_0.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Forcepoint ONE Secure Web Gateway evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Forcepoint",
+    "hardware_type": "email_security",
+    "url": "https://www.forcepoint.com/product/email-security-software",
+    "source_type": "Official product page",
+    "use_for": "Forcepoint Email Security product evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Forcepoint",
+    "hardware_type": "email_security",
+    "url": "https://www.forcepoint.com/sites/default/files/resources/datasheets/datasheet-virtual-appliance-web-email_0_0_0.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Forcepoint virtual appliance for Web and Email Security specifications",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Sangfor",
+    "hardware_type": "firewall",
+    "url": "https://www.sangfor.com/downloads/sangfor-ngaf-next-generation-firewall-ngfw-datasheet-for-the-model-ngaf52",
+    "source_type": "Official datasheet page",
+    "use_for": "Sangfor NGAF52 firewall evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Sangfor",
+    "hardware_type": "firewall",
+    "url": "https://www.sangfor.com/downloads/sangfor-ngaf-next-generation-firewall-ngfw-datasheet-for-the-model-ngaf55",
+    "source_type": "Official datasheet page",
+    "use_for": "Sangfor NGAF55 firewall evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Sangfor",
+    "hardware_type": "firewall",
+    "url": "https://www.sangfor.com/downloads/sangfor-ngaf-next-generation-firewall-ngfw-datasheet-for-the-model-ngaf60",
+    "source_type": "Official datasheet page",
+    "use_for": "Sangfor NGAF60 firewall evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Sangfor",
+    "hardware_type": "ndr",
+    "url": "https://www.sangfor.com/downloads/sangfor-cyber-command-datasheet",
+    "source_type": "Official datasheet page",
+    "use_for": "Sangfor Cyber Command NDR/XDR platform evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Sangfor",
+    "hardware_type": "ndr",
+    "url": "https://www.sangfor.com/sites/default/files/2024-08/Cyber-Command-_DS_P_Cyber-Command-Datasheet-20240805-1.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Sangfor Cyber Command virtual NDR/XDR throughput and EPS specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Sangfor",
+    "hardware_type": "ndr",
+    "url": "https://www.sangfor.com/sites/default/files/2024-01/Cyber_Command_DS_P_Cyber-Command-Datasheet_20240116.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Sangfor Cyber Command physical appliance NDR/XDR specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Array Networks",
+    "hardware_type": "ztna",
+    "url": "https://www.arraynetworks.com/wp-content/uploads/2021/06/DS-AG-v5-Series.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Array AG v5 secure access gateway and SSL VPN appliance specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Array Networks",
+    "hardware_type": "waf",
+    "url": "https://www.arraynetworks.com/wp-content/uploads/2021/06/DS-vAPV.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Array vAPV ADC, WebWall WAF, SSL intercept, and DDoS protection evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Seqrite",
+    "hardware_type": "firewall",
+    "url": "https://www.seqrite.com/documents/en/datasheets/utm-datasheet.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Seqrite UTM firewall, IDS/IPS, VPN, and gateway mail protection appliance specifications",
+    "priority": "high"
+  },
+  {
+    "vendor": "Seqrite",
+    "hardware_type": "firewall",
+    "url": "https://www.seqrite.com/documents/en/manuals/Seqrite_UTM_Admin_Guide.pdf",
+    "source_type": "Official admin guide PDF",
+    "use_for": "Seqrite UTM feature evidence for NGFW, IPS, VPN, and UTM capabilities",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Indusface",
+    "hardware_type": "waf",
+    "url": "https://www.indusface.com/wp-content/uploads/2025/10/apptrana-detailed-product-datasheet.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Indusface AppTrana Cloud WAAP WAF/API/bot/DDoS platform evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Indusface",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.indusface.com/wp-content/uploads/2025/10/comprehensive-ddos-protection.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Indusface AppTrana DDoS mitigation evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Indusface",
+    "hardware_type": "waf",
+    "url": "https://www.indusface.com/wp-content/uploads/2025/10/apptrana-api-protection.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Indusface AppTrana API protection and WAAP evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "GajShield",
+    "hardware_type": "firewall",
+    "url": "https://www.gajshield.com/index.php",
+    "source_type": "Official product page",
+    "use_for": "GajShield Data Security Firewall and Make-in-India firewall evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "GajShield",
+    "hardware_type": "firewall",
+    "url": "https://www.gajshield.com/index.php/products/cms",
+    "source_type": "Official product page",
+    "use_for": "GajShield centralized firewall management and multi-appliance evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Cloudflare",
+    "hardware_type": "anti_ddos",
+    "url": "https://developers.cloudflare.com/magic-transit/",
+    "source_type": "Official documentation",
+    "use_for": "Cloudflare Magic Transit DDoS protection and network security evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Cloudflare",
+    "hardware_type": "waf",
+    "url": "https://www.cloudflare.com/resources/assets/slt3lc6tev37/bjdPiE7VIqpbVXmaZ4am7/059f2e954524ef5871b026220c02e763/WAF_Datasheet.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Cloudflare WAF evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Fastly",
+    "hardware_type": "waf",
+    "url": "https://www.fastly.com/resources/datasheets/security/fastly-next-gen-waf",
+    "source_type": "Official datasheet page",
+    "use_for": "Fastly Next-Gen WAF and API protection evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Fastly",
+    "hardware_type": "waf",
+    "url": "https://learn.fastly.com/rs/025-XKO-469/images/Datasheet_Product_Brief_%20Next-Gen_WAF.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Fastly Next-Gen WAF product datasheet evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Akamai",
+    "hardware_type": "waf",
+    "url": "https://www.akamai.com/products/app-and-api-protector",
+    "source_type": "Official product page",
+    "use_for": "Akamai App & API Protector WAAP/WAF evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Akamai",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.akamai.com/products/prolexic",
+    "source_type": "Official product page",
+    "use_for": "Akamai Prolexic DDoS protection evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Akamai",
+    "hardware_type": "ztna",
+    "url": "https://www.akamai.com/products/enterprise-application-access",
+    "source_type": "Official product page",
+    "use_for": "Akamai Enterprise Application Access ZTNA evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Imperva",
+    "hardware_type": "waf",
+    "url": "https://www.imperva.com/products/web-application-firewall-waf/",
+    "source_type": "Official product page",
+    "use_for": "Imperva WAF and WAAP evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Imperva",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.imperva.com/products/ddos-protection/",
+    "source_type": "Official product page",
+    "use_for": "Imperva DDoS protection evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Imperva",
+    "hardware_type": "dam",
+    "url": "https://www.imperva.com/products/data-security-fabric/",
+    "source_type": "Official product page",
+    "use_for": "Imperva Data Security Fabric DAM evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Radware",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.radware.com/products/defensepro/",
+    "source_type": "Official product page",
+    "use_for": "Radware DefensePro DDoS appliance evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Radware",
+    "hardware_type": "waf",
+    "url": "https://www.radware.com/products/cloud-waf-service/",
+    "source_type": "Official product page",
+    "use_for": "Radware Cloud WAF service evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Radware",
+    "hardware_type": "ssl_offloader",
+    "url": "https://www.radware.com/products/alteon/",
+    "source_type": "Official product page",
+    "use_for": "Radware Alteon ADC and SSL offload evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "A10 Networks",
+    "hardware_type": "ssl_offloader",
+    "url": "https://www.a10networks.com/products/thunder-adc/",
+    "source_type": "Official product page",
+    "use_for": "A10 Thunder ADC SSL offload/application delivery evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "F5",
+    "hardware_type": "waf",
+    "url": "https://www.f5.com/products/big-ip-services/advanced-waf",
+    "source_type": "Official product page",
+    "use_for": "F5 BIG-IP Advanced WAF evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "F5",
+    "hardware_type": "ssl_offloader",
+    "url": "https://www.f5.com/products/big-ip-services/ssl-orchestrator",
+    "source_type": "Official product page",
+    "use_for": "F5 SSL Orchestrator evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "NETSCOUT",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.netscout.com/product/arbor-edge-defense",
+    "source_type": "Official product page",
+    "use_for": "NETSCOUT Arbor Edge Defense DDoS appliance evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "NETSCOUT",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.netscout.com/product/arbor-sightline",
+    "source_type": "Official product page",
+    "use_for": "NETSCOUT Arbor Sightline DDoS visibility evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Netskope",
+    "hardware_type": "ztna",
+    "url": "https://www.netskope.com/products/private-access",
+    "source_type": "Official product page",
+    "use_for": "Netskope Private Access ZTNA evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Zscaler",
+    "hardware_type": "swg",
+    "url": "https://www.zscaler.com/products-and-solutions/zscaler-internet-access",
+    "source_type": "Official product page",
+    "use_for": "Zscaler Internet Access SWG/SASE evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Zscaler",
+    "hardware_type": "firewall",
+    "url": "https://www.zscaler.com/products-and-solutions/cloud-firewall",
+    "source_type": "Official product page",
+    "use_for": "Zscaler Cloud Firewall evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Cato Networks",
+    "hardware_type": "swg",
+    "url": "https://www.catonetworks.com/sase/secure-web-gateway-swg/",
+    "source_type": "Official product page",
+    "use_for": "Cato Secure Web Gateway/SASE evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Cato Networks",
+    "hardware_type": "ztna",
+    "url": "https://www.catonetworks.com/sase/zero-trust-network-access-ztna/",
+    "source_type": "Official product page",
+    "use_for": "Cato ZTNA evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Mimecast",
+    "hardware_type": "email_security",
+    "url": "https://www.mimecast.com/products/email-security/",
+    "source_type": "Official product page",
+    "use_for": "Mimecast Email Security evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Darktrace",
+    "hardware_type": "ndr",
+    "url": "https://darktrace.com/products/network",
+    "source_type": "Official product page",
+    "use_for": "Darktrace Network NDR evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "F5",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.f5.com/products/ddos-protection",
+    "source_type": "Official product page",
+    "use_for": "F5 DDoS protection service, hardware, software, and managed deployment evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "F5",
+    "hardware_type": "anti_ddos",
+    "url": "https://www.f5.com/content/dam/f5/corp/global/pdf/solution-profiles/f5-distributed-cloud-ddos-mitigation.pdf",
+    "source_type": "Official solution PDF",
+    "use_for": "F5 Distributed Cloud DDoS Mitigation evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Versa Networks",
+    "hardware_type": "swg",
+    "url": "https://versa-networks.com/documents/solution-briefs/versa-secure-web-gateway.pdf",
+    "source_type": "Official solution PDF",
+    "use_for": "Versa Secure Web Gateway solution evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "Vectra AI",
+    "hardware_type": "ndr",
+    "url": "https://www.vectra.ai/products/ndr",
+    "source_type": "Official product page",
+    "use_for": "Vectra AI NDR platform evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "ExtraHop",
+    "hardware_type": "ndr",
+    "url": "https://www.extrahop.com/products/",
+    "source_type": "Official product page",
+    "use_for": "ExtraHop RevealX NDR platform and sensor evidence",
+    "priority": "medium"
+  },
+  {
+    "vendor": "ExtraHop",
+    "hardware_type": "ndr",
+    "url": "https://cloud-assets.extrahop.com/resources/datasheets/extrahop-sensors-revealx-datasheet.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "ExtraHop RevealX sensor throughput and hardware specification evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Corelight",
+    "hardware_type": "ndr",
+    "url": "https://corelight.com/products",
+    "source_type": "Official product page",
+    "use_for": "Corelight Open NDR platform and sensor throughput evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Cisco",
+    "hardware_type": "firewall",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-6100-series/secure-firewall-6100-series-ds.html",
+    "source_type": "Official datasheet",
+    "use_for": "Cisco Secure Firewall 6100 Series model, throughput, interface, compliance, and ordering evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Cisco",
+    "hardware_type": "firewall",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-200-series/secure-firewall-220-ds.pdf",
+    "source_type": "Official datasheet PDF",
+    "use_for": "Cisco Secure Firewall 220 branch model specifications and ordering evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Fortinet",
+    "hardware_type": "firewall",
+    "url": "https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/Fortinet_Product_Matrix.pdf",
+    "source_type": "Official product matrix PDF",
+    "use_for": "Current FortiGate model performance, sessions, interfaces, form factor, and variant evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Palo Alto Networks",
+    "hardware_type": "firewall",
+    "url": "https://www.paloaltonetworks.com/resources/pa-series-next-generation-firewalls-hardware-architectures",
+    "source_type": "Official product architecture page",
+    "use_for": "Current PA-Series hardware families and architecture evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "IBM",
+    "hardware_type": "siem",
+    "url": "https://www.ibm.com/products/qradar-siem/pricing",
+    "source_type": "Official product and licensing page",
+    "use_for": "QRadar EPS, FPM, managed server, hardware appliance, and virtual appliance sizing evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "Palo Alto Networks",
+    "hardware_type": "soar",
+    "url": "https://www.paloaltonetworks.com/cortex/cortex-xsoar",
+    "source_type": "Official product page",
+    "use_for": "Cortex XSOAR integrations, automations, playbooks, and deployment evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "CrowdStrike",
+    "hardware_type": "edr",
+    "url": "https://www.crowdstrike.com/en-us/resources/data-sheets/",
+    "source_type": "Official datasheet library",
+    "use_for": "Current Falcon Insight XDR and endpoint product evidence",
+    "priority": "high"
+  },
+  {
+    "vendor": "CyberArk",
+    "hardware_type": "pam",
+    "url": "https://www.cyberark.com/resources/product-datasheets/cyberark-privilege-on-premises-datasheet",
+    "source_type": "Official product datasheet",
+    "use_for": "CyberArk Privileged Access Manager self-hosted capabilities and deployment evidence",
+    "priority": "high"
+  }
+]

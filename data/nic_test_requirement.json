@@ -1,0 +1,24 @@
+{
+  "name": "NIC test requirement",
+  "category": "midrange",
+  "mandatory_minimums": {
+    "firewall_throughput_gbps": 10,
+    "threat_prevention_throughput_gbps": 2,
+    "ips_throughput_gbps": 3,
+    "vpn_throughput_gbps": 2,
+    "concurrent_sessions": 1000000,
+    "new_sessions_per_second": 50000
+  },
+  "mandatory_booleans": {
+    "ha_supported": true,
+    "support_in_india": true
+  },
+  "required_interfaces": ["1GE", "10GE"],
+  "required_certifications": [],
+  "preferred": {
+    "price_band": "any",
+    "centralized_management": true,
+    "logging": true,
+    "reporting": true
+  }
+}

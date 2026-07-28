@@ -1,0 +1,138 @@
+[
+  {
+    "vendor": "NetSense CyberSecurity",
+    "origin": "India-based / Made in India",
+    "category": "NGFW, UTM, SD-WAN, SASE",
+    "source_url": "https://netsense.in/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Vendor states that firewall appliances and security stack are designed and manufactured in India."
+  },
+  {
+    "vendor": "AnexGate",
+    "origin": "India-based / Made in India",
+    "category": "UTM, SD-WAN, VPN, security gateway",
+    "source_url": "https://anexgate.com/products/anexgate-unified-security-gateway/overview.php",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Indian network security company offering UTM appliances and secure connectivity products."
+  },
+  {
+    "vendor": "WiJungle",
+    "origin": "India-based / Make in India",
+    "category": "NGFW, UTM, WAF, hotspot gateway",
+    "source_url": "https://www.acceron.net/products/wijungle/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "All-in-one network security appliance marketed under Make in India."
+  },
+  {
+    "vendor": "Agnigate",
+    "origin": "India-based",
+    "category": "NGFW, UTM, WAF, VPN, SD-WAN",
+    "source_url": "https://agnigate.com/agnigate-aaa-nextgen-firewall/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Agnigate AAA NextGen Firewall appliance with UTM/WAF/VPN/SD-WAN features."
+  },
+  {
+    "vendor": "NetXGATE",
+    "origin": "India-based / Made in India",
+    "category": "Unified network security gateway",
+    "source_url": "https://netxsecuritysolutions.com/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Indian cyber-security company developing and marketing unified network security gateways."
+  },
+  {
+    "vendor": "TPL Firewall",
+    "origin": "India-based",
+    "category": "Network security appliances",
+    "source_url": "https://tplfirewall.com/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Vendor presents fanless enterprise network security appliances."
+  },
+  {
+    "vendor": "Seqrite",
+    "origin": "India-based",
+    "category": "UTM firewall",
+    "source_url": "https://firewall.firm.in/wp-content/uploads/2022/12/Seqrite_utm-datasheet.pdf",
+    "data_status": "Needs full product catalog verification",
+    "notes": "Seqrite UTM datasheet includes throughput, interface, session, and certification fields."
+  },
+  {
+    "vendor": "K7 Computing",
+    "origin": "India-based",
+    "category": "UTM appliance",
+    "source_url": "https://www.k7computing.com/in/pdf/k7-utm.pdf",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "K7 UTM datasheet describes UTM appliances and network security features."
+  },
+  {
+    "vendor": "Fortinet",
+    "origin": "Global vendor available in India",
+    "category": "NGFW, UTM, SD-WAN",
+    "source_url": "https://www.fortinet.com/",
+    "data_status": "Seed products available; needs official India/catalog expansion",
+    "notes": "Already represented in seed catalog with demo products."
+  },
+  {
+    "vendor": "Palo Alto Networks",
+    "origin": "Global vendor available in India",
+    "category": "NGFW, SASE, security platform",
+    "source_url": "https://www.paloaltonetworks.com/",
+    "data_status": "Seed products available; needs official India/catalog expansion",
+    "notes": "Already represented in seed catalog with demo products."
+  },
+  {
+    "vendor": "Check Point",
+    "origin": "Global vendor available in India",
+    "category": "NGFW, security gateway",
+    "source_url": "https://www.checkpoint.com/",
+    "data_status": "Seed products available; needs official India/catalog expansion",
+    "notes": "Already represented in seed catalog with demo products."
+  },
+  {
+    "vendor": "Cisco",
+    "origin": "Global vendor available in India",
+    "category": "Secure Firewall, Meraki MX",
+    "source_url": "https://www.cisco.com/",
+    "data_status": "Seed products available; needs official India/catalog expansion",
+    "notes": "Already represented in seed catalog with demo products."
+  },
+  {
+    "vendor": "Sophos",
+    "origin": "Global vendor with Cyberoam India history",
+    "category": "XGS firewall, UTM",
+    "source_url": "https://www.sophos.com/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Cyberoam became part of Sophos; product catalog should use current Sophos XGS data."
+  },
+  {
+    "vendor": "SonicWall",
+    "origin": "Global vendor available in India",
+    "category": "NGFW, UTM",
+    "source_url": "https://www.sonicwall.com/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Add only after official datasheet values are verified."
+  },
+  {
+    "vendor": "WatchGuard",
+    "origin": "Global vendor available in India",
+    "category": "Firebox NGFW/UTM",
+    "source_url": "https://www.watchguard.com/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Add only after official datasheet values are verified."
+  },
+  {
+    "vendor": "Juniper Networks",
+    "origin": "Global vendor available in India",
+    "category": "SRX firewall",
+    "source_url": "https://www.juniper.net/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "Add SRX product lines only after official datasheet values are verified."
+  },
+  {
+    "vendor": "Netgate / pfSense",
+    "origin": "Global vendor with India distribution",
+    "category": "pfSense firewall appliance",
+    "source_url": "https://netgateindia.com/",
+    "data_status": "Needs product datasheet extraction",
+    "notes": "India distributor site describes Netgate pfSense appliances and support."
+  }
+]

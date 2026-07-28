@@ -1,0 +1,149 @@
+[
+  {
+    "vendor": "Palo Alto Networks",
+    "source_type": "Official product summary",
+    "url": "https://www.paloaltonetworks.com/resources/datasheets/product-summary-specsheet",
+    "use_for": "Hardware firewall model specifications and certifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Fortinet",
+    "source_type": "Official product matrix PDF",
+    "url": "https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/Fortinet_Product_Matrix.pdf",
+    "use_for": "FortiGate throughput, VPN, IPS, threat protection, sessions, and interfaces",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Check Point",
+    "source_type": "Official product pages",
+    "url": "https://www.checkpoint.com/quantum/",
+    "use_for": "Quantum security gateway product family and official datasheet lookup",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Cisco",
+    "source_type": "Official datasheet",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-1200-series-ds.html",
+    "use_for": "Cisco Secure Firewall 1200 Series specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Cisco",
+    "source_type": "Official datasheet",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-4200-ds.html",
+    "use_for": "Cisco Secure Firewall 4200 Series specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Sophos",
+    "source_type": "Official product comparison",
+    "url": "https://www.sophos.com/en-us/products/secure-web-gateway/tech-specs.aspx",
+    "use_for": "Sophos XGS firewall appliance comparison and specs",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "SonicWall",
+    "source_type": "Official datasheet PDF",
+    "url": "https://www.sonicwall.com/medialibrary/en/datasheet/sonicwall-tz-series-gen-7.pdf",
+    "use_for": "SonicWall TZ branch firewall specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "SonicWall",
+    "source_type": "Official datasheet PDF",
+    "url": "https://www.sonicwall.com/medialibrary/en/datasheet/sonicwall-gen-7-nsa-series.pdf",
+    "use_for": "SonicWall NSa midrange firewall specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Juniper Networks",
+    "source_type": "Official datasheet",
+    "url": "https://www.juniper.net/us/en/products/security/srx-series/srx4300-firewall-datasheet.html",
+    "use_for": "Juniper SRX firewall specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "WatchGuard",
+    "source_type": "Official datasheet page",
+    "url": "https://www.watchguard.com/wgrd-resource-center/docs/firebox-m590-and-m690",
+    "use_for": "WatchGuard Firebox model specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Barracuda",
+    "source_type": "Official datasheet PDF",
+    "url": "https://assets.barracuda.com/assets/docs/dms/DS_CloudGen-Firewall_US.pdf",
+    "use_for": "Barracuda CloudGen Firewall appliance and platform specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Seqrite",
+    "source_type": "Vendor datasheet candidate",
+    "url": "https://www.seqrite.com/seqrite-unified-threat-management/",
+    "use_for": "Seqrite UTM/firewall product verification",
+    "status": "Needs manual verification before production use"
+  },
+  {
+    "vendor": "Seqrite",
+    "source_type": "Official datasheet PDF",
+    "url": "https://www.seqrite.com/documents/en/datasheets/utm-datasheet.pdf",
+    "use_for": "Seqrite UTM technical specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "K7 Computing",
+    "source_type": "Official datasheet PDF",
+    "url": "https://www.k7computing.com/us/pdf/K7UTM_A-Series.pdf",
+    "use_for": "K7 UTM A-Series performance and feature data",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "AnexGate",
+    "source_type": "Official datasheet PDF",
+    "url": "https://anexgate.com/uploaded/files/AG1000_84SFP_Port_GEM_Datasheet.pdf",
+    "use_for": "AnexGate AG1000 throughput and session specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "NetXGATE",
+    "source_type": "Official datasheet PDF",
+    "url": "https://www.netxsecuritysolutions.com/datasheets/NG200%2B_Datasheet.pdf",
+    "use_for": "NetXGATE NG200+ throughput, sessions, VPN, IPS, and hardware specifications",
+    "status": "Official source registry entry"
+  },
+  {
+    "vendor": "Agnigate",
+    "source_type": "Official datasheet PDF",
+    "url": "https://agnigate.com/wp-content/uploads/2024/08/AGNIGATE-AGNI3000-P-80-Data-Sheetv1_2024.pdf",
+    "use_for": "AGNI3000-P-80 performance parameters",
+    "status": "Official source registry entry; throughput unit needs manual confirmation"
+  },
+  {
+    "vendor": "TPL Firewall",
+    "source_type": "Official product website",
+    "url": "https://tplfirewall.com/",
+    "use_for": "TPL appliance model/source verification",
+    "status": "Open page has limited product-level metrics"
+  },
+  {
+    "vendor": "NetSense CyberSecurity",
+    "source_type": "Official product website",
+    "url": "https://netsense.in/",
+    "use_for": "NetSense NGFW/SD-WAN product verification",
+    "status": "Open page has limited product-level metrics"
+  },
+  {
+    "vendor": "WiJungle",
+    "source_type": "Official distributor/product page",
+    "url": "https://www.acceron.net/products/wijungle/",
+    "use_for": "WiJungle firewall product verification",
+    "status": "Open page has limited product-level metrics"
+  },
+  {
+    "vendor": "NetXGATE",
+    "source_type": "Official datasheet index",
+    "url": "https://www.netxsecuritysolutions.com/downloads_Datasheet",
+    "use_for": "NetXGATE model datasheet discovery",
+    "status": "Official source registry entry"
+  }
+]

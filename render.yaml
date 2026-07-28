@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: nic-firewall-recommender
+    env: docker
+    plan: starter
+    healthCheckPath: /_stcore/health
+    autoDeploy: false

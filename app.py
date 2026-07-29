@@ -103,7 +103,7 @@ from security_hardware_ranker import (
     hardware_product_rows,
 )
 from source_registry import source_registry_rows
-from security_controls import UploadSecurityError, ValidatedUpload, validate_upload
+from security_controls import UploadSecurityError, ValidatedUpload, production_mode, validate_upload
 from vendor_response import vendor_response_template
 
 
@@ -1577,11 +1577,11 @@ with st.sidebar:
         value=False,
         help="Uses OpenAI only when an API key is configured. Deterministic extraction still runs first.",
         disabled=(
-            os.environ.get("APP_ENV", "").lower() in {"prod", "production"}
+            production_mode()
             and os.environ.get("LLM_DATA_PROCESSING_APPROVED", "").lower() not in {"1", "true", "yes"}
         ),
     )
-    if os.environ.get("APP_ENV", "").lower() in {"prod", "production"} and os.environ.get(
+    if production_mode() and os.environ.get(
         "LLM_DATA_PROCESSING_APPROVED", ""
     ).lower() not in {"1", "true", "yes"}:
         st.caption("External LLM extraction is disabled until company data-processing approval is configured.")

@@ -72,6 +72,13 @@ def has_role(*roles: str) -> bool:
     return "admin" in identity_roles or bool(identity_roles.intersection({role.lower() for role in roles}))
 
 
+def production_deployment() -> bool:
+    """Treat hosted Render instances as production even if APP_ENV was omitted."""
+    configured_environment = os.environ.get("APP_ENV", "").strip().lower()
+    hosted_on_render = bool(os.environ.get("RENDER_SERVICE_ID")) or os.environ.get("RENDER", "").strip().lower() in {"1", "true", "yes"}
+    return configured_environment in {"prod", "production"} or hosted_on_render
+
+
 def require_role(*roles: str) -> bool:
     if has_role(*roles):
         return True
@@ -92,7 +99,7 @@ def require_login() -> bool:
         return True
 
     password = configured_password()
-    production = os.environ.get("APP_ENV", "").lower() in {"prod", "production"}
+    production = production_deployment()
     password_fallback_allowed = os.environ.get("ALLOW_PASSWORD_AUTH_IN_PRODUCTION", "").lower() in {"1", "true", "yes"}
     if production and not password_fallback_allowed:
         st.error("Production access requires the trusted company identity gateway. Direct shared-password login is blocked.")

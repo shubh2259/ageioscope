@@ -67,7 +67,9 @@ def approval_required() -> bool:
     configured = os.environ.get("REQUIRE_APPROVAL_FOR_EXPORT", "").strip().lower()
     if configured:
         return configured in {"1", "true", "yes"}
-    return os.environ.get("APP_ENV", "").strip().lower() in {"prod", "production"}
+    configured_environment = os.environ.get("APP_ENV", "").strip().lower()
+    hosted_on_render = bool(os.environ.get("RENDER_SERVICE_ID")) or os.environ.get("RENDER", "").strip().lower() in {"1", "true", "yes"}
+    return configured_environment in {"prod", "production"} or hosted_on_render
 
 
 def _connect() -> sqlite3.Connection:

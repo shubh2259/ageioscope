@@ -631,6 +631,79 @@ def build_firewall_profiles(candidates: list[dict]) -> list[dict]:
     return profiles
 
 
+def firewall_profile_to_hardware_requirement(profile: dict) -> dict:
+    """Convert a firewall profile into the common hardware requirement shape."""
+    minimums = profile.get("mandatory_minimums", {})
+    return {
+        "hardware_type": "firewall",
+        "min_throughput_gbps": float(
+            minimums.get("firewall_throughput_gbps")
+            or minimums.get("threat_prevention_throughput_gbps")
+            or 0
+        ),
+        "clean_traffic_gbps": 0,
+        "max_mitigation_throughput_gbps": 0,
+        "ssl_bulk_throughput_gbps": 0,
+        "ssl_inspection_throughput_gbps": 0,
+        "concurrent_sessions": int(minimums.get("concurrent_sessions") or 0),
+        "new_connections_per_second": int(minimums.get("new_sessions_per_second") or 0),
+        "required_interfaces": profile.get("required_interfaces", []),
+        "required_certifications": profile.get("required_certifications", []),
+        "trusted_only": True,
+        "ha_required": True,
+        "support_in_india": True,
+        "allow_partial_recommendation": True,
+    }
+
+
+def build_hardware_profiles(candidates: list[dict], hardware_type: str) -> list[dict]:
+    """Extract separate named RFP line-item profiles for one hardware family."""
+    if hardware_type == "firewall":
+        return [
+            {
+                **profile,
+                "hardware_type": hardware_type,
+                "requirement": firewall_profile_to_hardware_requirement(profile),
+            }
+            for profile in build_firewall_profiles(candidates)
+        ]
+
+    profiles = []
+    for index, scoped in enumerate(section_windows(candidates, hardware_type, page_window=8, max_sections=10), start=1):
+        requirement = build_hardware_requirement(scoped, hardware_type)
+        score, rankable, functional_section = hardware_requirement_strength(requirement, scoped, hardware_type)
+        if not (rankable or functional_section):
+            continue
+        if functional_section and not rankable:
+            for field in ACTIVE_HARDWARE_FIELDS:
+                requirement[field] = 0
+        requirement["hardware_type"] = hardware_type
+        requirement["allow_partial_recommendation"] = True
+        requirement["functional_requirement_only"] = bool(functional_section and not rankable)
+        requirement["section_candidate_count"] = len(scoped)
+        terms = SECTION_HEADING_TERMS.get(hardware_type, HARDWARE_TYPE_TERMS.get(hardware_type, []))
+        label_text = next(
+            (
+                str(item.get("text", "")).strip()
+                for item in scoped
+                if re.search(r"\btype\s*[- ]?[a-z0-9ivx]+\b", str(item.get("text", "")).lower())
+                or any(term in f" {str(item.get('text', '')).lower()} " for term in terms)
+            ),
+            f"{hardware_type.replace('_', ' ').title()} Type {index}",
+        )
+        profiles.append(
+            {
+                "label": label_text[:160],
+                "page": scoped[0].get("page"),
+                "hardware_type": hardware_type,
+                "requirement": requirement,
+                "active_metric_count": len(active_hardware_fields(requirement)),
+                "section_score": score,
+            }
+        )
+    return profiles
+
+
 def merge_firewall_profiles(profiles: list[dict], fallback: dict) -> dict:
     if not profiles:
         return fallback
@@ -1159,6 +1232,15 @@ def build_draft_requirement(candidates: list[dict]) -> dict:
         hardware_req["concurrent_sessions"] = ot_soc_requirement["mandatory_minimums"]["concurrent_sessions"]
         hardware_req["new_connections_per_second"] = ot_soc_requirement["mandatory_minimums"]["new_sessions_per_second"]
         ot_soc_requirement["hardware_requirements"] = {"firewall": hardware_req}
+        raw_firewall_profiles = build_firewall_profiles(candidates)
+        firewall_profiles = build_hardware_profiles(candidates, "firewall")
+        if raw_firewall_profiles:
+            ot_soc_requirement["firewall_profiles"] = [
+                dict(profile)
+                for profile in raw_firewall_profiles
+            ]
+        if firewall_profiles:
+            ot_soc_requirement["hardware_profiles"] = {"firewall": firewall_profiles}
         ot_soc_requirement["allow_partial_recommendation"] = True
         return ot_soc_requirement
 
@@ -1169,6 +1251,7 @@ def build_draft_requirement(candidates: list[dict]) -> dict:
     if detected_hardware_type == "firewall" and is_long_rfp:
         draft = merge_firewall_profiles(build_firewall_profiles(candidates), draft)
     hardware_requirements = {}
+    hardware_profiles: dict[str, list[dict]] = {}
     section_scores: dict[str, int] = {}
     ignored_hardware_types = []
     for hardware_type in hardware_types:
@@ -1202,6 +1285,9 @@ def build_draft_requirement(candidates: list[dict]) -> dict:
             hardware_requirement["section_candidate_count"] = len(scoped)
             hardware_requirements[hardware_type] = hardware_requirement
             section_scores[hardware_type] = section_score
+            profiles = build_hardware_profiles(candidates, hardware_type)
+            if profiles:
+                hardware_profiles[hardware_type] = profiles
         else:
             ignored_hardware_types.append(hardware_type)
 
@@ -1218,6 +1304,11 @@ def build_draft_requirement(candidates: list[dict]) -> dict:
     draft["hardware_requirements"] = hardware_requirements or {
         detected_hardware_type: build_hardware_requirement(scoped_candidates, detected_hardware_type)
     }
+    if draft.get("firewall_profiles") and "firewall" not in hardware_profiles:
+        firewall_profiles = build_hardware_profiles(candidates, "firewall")
+        if firewall_profiles:
+            hardware_profiles["firewall"] = firewall_profiles
+    draft["hardware_profiles"] = hardware_profiles
     draft["ignored_hardware_types"] = ignored_hardware_types
     draft["allow_partial_recommendation"] = True
     if scoped_candidates != candidates:
@@ -1329,6 +1420,21 @@ def extraction_diagnostics(candidates: list[dict], draft: dict) -> dict:
                 "functional_requirement_only": bool(requirement.get("functional_requirement_only")),
             }
         )
+    hardware_profile_summary = [
+        {
+            "hardware_type": hardware_type,
+            "profile_count": len(profiles),
+            "profiles": [
+                {
+                    "label": profile.get("label", ""),
+                    "page": profile.get("page", ""),
+                    "active_metric_count": profile.get("active_metric_count", 0),
+                }
+                for profile in profiles
+            ],
+        }
+        for hardware_type, profiles in draft.get("hardware_profiles", {}).items()
+    ]
     warnings = []
     usable_hardware_types = sorted(draft.get("hardware_requirements", {}).keys())
     if draft.get("detected_hardware_type") == "firewall" and active_firewall_metrics and "firewall" not in usable_hardware_types:
@@ -1380,6 +1486,7 @@ def extraction_diagnostics(candidates: list[dict], draft: dict) -> dict:
         "detected_primary_type": draft.get("detected_hardware_type"),
         "active_firewall_metrics": active_firewall_metrics,
         "hardware_summary": hardware_summary,
+        "hardware_profile_summary": hardware_profile_summary,
         "section_report": section_report,
         "warnings": warnings,
     }

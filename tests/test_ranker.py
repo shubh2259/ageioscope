@@ -995,6 +995,26 @@ class RankerTests(unittest.TestCase):
         self.assertEqual(150, draft["mandatory_minimums"]["firewall_throughput_gbps"])
         self.assertEqual(100, draft["mandatory_minimums"]["threat_prevention_throughput_gbps"])
 
+    def test_multiple_profiles_are_preserved_for_non_firewall_hardware(self) -> None:
+        candidates = [
+            {"page": 40, "line": 1, "text": "Technical Specifications: Type 1 Web Application Firewall"},
+            {"page": 41, "line": 1, "text": "Minimum WAF throughput 10 Gbps"},
+            {"page": 41, "line": 2, "text": "Minimum SSL throughput 5 Gbps"},
+            {"page": 50, "line": 1, "text": "Technical Specifications: Type 2 Web Application Firewall"},
+            {"page": 51, "line": 1, "text": "Minimum WAF throughput 50 Gbps"},
+            {"page": 51, "line": 2, "text": "Minimum SSL throughput 25 Gbps"},
+        ]
+
+        draft = build_draft_requirement(candidates)
+
+        self.assertIn("waf", draft["hardware_profiles"])
+        profiles = draft["hardware_profiles"]["waf"]
+        self.assertGreaterEqual(len(profiles), 2)
+        self.assertEqual(
+            [10, 50],
+            sorted(profile["requirement"]["min_throughput_gbps"] for profile in profiles),
+        )
+
     def test_real_waf_spec_section_remains_usable(self) -> None:
         candidates = [
             {"page": 10, "line": 1, "text": "Annexure: Technical Specifications of Hardware"},

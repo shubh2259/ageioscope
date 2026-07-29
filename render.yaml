@@ -4,4 +4,4 @@ services:
     env: docker
     plan: starter
     healthCheckPath: /_stcore/health
-    autoDeploy: false
+    autoDeploy: true

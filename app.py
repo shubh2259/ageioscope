@@ -72,6 +72,7 @@ from procurement_suite import (
     build_extracted_firewall_profile_recommendations,
     build_firewall_type_recommendations,
     build_full_hardware_compliance,
+    firewall_profile_requirement,
     full_hardware_vendor_response_workbook,
     hardware_vendor_response_template,
 )
@@ -184,6 +185,85 @@ def register_session_artifact(key: str, artifact_type: str, artifact_name: str, 
     )
     st.session_state[f"governance_record_{key}"] = record["record_id"]
     return record
+
+
+@st.cache_data(show_spinner=False)
+def cached_catalog_rows(kind: str, trust_view: str) -> list[dict[str, Any]]:
+    """Keep tab reruns from rereading and decoding the full SQLite catalog."""
+    return load_catalog_rows(kind=kind, trust_view=trust_view)
+
+
+@st.cache_data(show_spinner=False)
+def cached_firewall_recommendation(requirement: dict[str, Any], products: list[dict[str, Any]]) -> dict[str, Any]:
+    return build_recommendation(requirement, products)
+
+
+@st.cache_data(show_spinner=False)
+def cached_hardware_recommendation(requirement: dict[str, Any], products: list[dict[str, Any]]) -> dict[str, Any]:
+    return build_hardware_recommendation(requirement, products)
+
+
+@st.cache_data(show_spinner=False)
+def cached_extracted_profiles(profiles: list[dict[str, Any]], products: list[dict[str, Any]], trusted_only: bool) -> list[dict[str, Any]]:
+    return build_extracted_firewall_profile_recommendations(profiles, products, trusted_only=trusted_only)
+
+
+@st.cache_data(show_spinner=False)
+def cached_firewall_type_rows(products: list[dict[str, Any]], trusted_only: bool) -> list[dict[str, Any]]:
+    return build_firewall_type_recommendations(products, trusted_only=trusted_only)
+
+
+@st.cache_data(show_spinner=False)
+def cached_bundle_rows(products: list[dict[str, Any]], trusted_only: bool) -> list[dict[str, Any]]:
+    return build_bundle_recommendations(products, trusted_only=trusted_only)
+
+
+@st.cache_data(show_spinner=False)
+def cached_full_hardware_compliance(products: list[dict[str, Any]], trusted_only: bool) -> pd.DataFrame:
+    return build_full_hardware_compliance(products, trusted_only=trusted_only)
+
+
+@st.cache_data(show_spinner=False)
+def cached_optimized_bundle(requirements: dict[str, Any], products: list[dict[str, Any]], trusted_only: bool) -> list[dict[str, Any]]:
+    return optimize_bundle(requirements, products, trusted_only=trusted_only)
+
+
+def generate_scm_session_artifacts(sources: list[SourceFile], template_bytes: bytes | None = None) -> dict[str, Any]:
+    """Build and register one consistent SCM workbook for the current upload."""
+    scm_df, scm_diag, scm_bytes, scm_quality = build_scm_boq_workbook_with_quality(
+        sources,
+        template_bytes=template_bytes,
+    )
+    st.session_state.scm_boq_df = scm_df
+    st.session_state.scm_boq_diagnostics = scm_diag
+    st.session_state.scm_boq_workbook_bytes = scm_bytes
+    st.session_state.scm_boq_quality = scm_quality
+    st.session_state.scm_summary_pdf_bytes = build_rfp_summary_pdf_bytes(
+        sources,
+        ready_df=scm_df,
+        diagnostics=scm_diag,
+        quality_report=scm_quality,
+        title="RFP And SCM Extraction Summary",
+    )
+    register_session_artifact(
+        "scm_boq",
+        "scm_boq",
+        "scm_boq_generated.xlsx",
+        scm_bytes,
+        {
+            "source_files": [source.name for source in sources],
+            "quality": scm_quality,
+            "rows": len(scm_df),
+        },
+    )
+    register_session_artifact(
+        "scm_summary",
+        "rfp_summary",
+        "rfp_summary_report.pdf",
+        st.session_state.scm_summary_pdf_bytes,
+        {"source_files": [source.name for source in sources], "quality": scm_quality},
+    )
+    return scm_quality
 
 
 def render_artifact_approval(key: str, data: bytes) -> tuple[bool, str]:
@@ -589,20 +669,11 @@ def auto_detected_recommendation_rows(
     trusted_only: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     hardware_requirements = base_requirement.get("hardware_requirements", {}) if isinstance(base_requirement, dict) else {}
+    hardware_profiles = base_requirement.get("hardware_profiles", {}) if isinstance(base_requirement, dict) else {}
     rows: list[dict[str, Any]] = []
     recommendations: dict[str, dict[str, Any]] = {}
-    for hardware_type in sorted(hardware_requirements):
-        label = HARDWARE_TYPES.get(hardware_type, hardware_type.replace("_", " ").title())
-        if hardware_type == "firewall":
-            requirement_copy = dict(base_requirement)
-            requirement_copy["trusted_only"] = trusted_only
-            rec = build_recommendation(requirement_copy, firewall_products)
-        else:
-            requirement_copy = dict(hardware_requirements[hardware_type])
-            requirement_copy["hardware_type"] = hardware_type
-            requirement_copy["trusted_only"] = trusted_only
-            rec = build_hardware_recommendation(requirement_copy, hardware_products)
-        recommendations[hardware_type] = rec
+
+    def add_result_row(label: str, result_key: str, rec: dict[str, Any], *, profile: dict[str, Any] | None = None) -> None:
         ready = bool(rec.get("recommendation_ready"))
         rows.append(
             {
@@ -614,9 +685,61 @@ def auto_detected_recommendation_rows(
                 "Confidence": rec.get("confidence", "Very low") if ready else ("Needs vendor sizing" if rec.get("closest_model") else rec.get("confidence", "Very low")),
                 "Eligible Products": rec.get("eligible_product_count", 0),
                 "Products Tested": rec.get("products_tested", 0),
+                "RFP Page": (profile or {}).get("page", ""),
                 "Notes": "; ".join((rec.get("closest_failures") or rec.get("explanation") or [])[:3]),
             }
         )
+        recommendations[result_key] = rec
+
+    # A single merged firewall requirement is useful for the summary, but it is
+    # not the procurement decision when the RFP defines Type-1/Type-2/etc.
+    # Rank each extracted profile independently so one large profile cannot hide
+    # smaller firewall line items.
+    firewall_profiles = hardware_profiles.get("firewall", []) if isinstance(hardware_profiles, dict) else []
+    if firewall_profiles:
+        for index, profile in enumerate(firewall_profiles, start=1):
+            requirement_copy = (
+                firewall_profile_requirement(profile, trusted_only=trusted_only)
+                if profile.get("mandatory_minimums")
+                else dict(profile.get("requirement", {}))
+            )
+            requirement_copy["trusted_only"] = trusted_only
+            rec = cached_firewall_recommendation(requirement_copy, firewall_products)
+            profile_label = str(profile.get("label") or f"Firewall Type {index}").strip()
+            add_result_row(
+                f"Firewall: {profile_label[:120]}",
+                f"firewall_profile_{index}",
+                rec,
+                profile=profile,
+            )
+    profile_hardware_types = set(hardware_profiles) if isinstance(hardware_profiles, dict) else set()
+    for hardware_type in sorted(hardware_requirements):
+        if hardware_type in profile_hardware_types:
+            continue
+        label = HARDWARE_TYPES.get(hardware_type, hardware_type.replace("_", " ").title())
+        if hardware_type == "firewall":
+            requirement_copy = dict(base_requirement)
+            requirement_copy["trusted_only"] = trusted_only
+            rec = cached_firewall_recommendation(requirement_copy, firewall_products)
+        else:
+            requirement_copy = dict(hardware_requirements[hardware_type])
+            requirement_copy["hardware_type"] = hardware_type
+            requirement_copy["trusted_only"] = trusted_only
+            rec = cached_hardware_recommendation(requirement_copy, hardware_products)
+        add_result_row(label, hardware_type, rec)
+    for hardware_type in sorted(profile_hardware_types - {"firewall"}):
+        for index, profile in enumerate(hardware_profiles.get(hardware_type, []), start=1):
+            requirement_copy = dict(profile.get("requirement", {}))
+            requirement_copy["hardware_type"] = hardware_type
+            requirement_copy["trusted_only"] = trusted_only
+            rec = cached_hardware_recommendation(requirement_copy, hardware_products)
+            profile_label = str(profile.get("label") or f"{HARDWARE_TYPES.get(hardware_type, hardware_type)} Type {index}").strip()
+            add_result_row(
+                f"{HARDWARE_TYPES.get(hardware_type, hardware_type.replace('_', ' ').title())}: {profile_label[:120]}",
+                f"{hardware_type}_profile_{index}",
+                rec,
+                profile=profile,
+            )
     return rows, recommendations
 
 
@@ -1340,11 +1463,11 @@ json_security_hardware_products = load_json(SECURITY_HARDWARE_PATH)
 try:
     effective_catalog_backend = catalog_backend
     if catalog_backend == "SQLite trusted catalog":
-        default_products = load_catalog_rows(kind="firewall", trust_view="Trusted only")
-        security_hardware_products = load_catalog_rows(kind="hardware", trust_view="Trusted only")
+        default_products = cached_catalog_rows("firewall", "Trusted only")
+        security_hardware_products = cached_catalog_rows("hardware", "Trusted only")
     elif catalog_backend == "SQLite full research catalog":
-        default_products = load_catalog_rows(kind="firewall", trust_view="All rows")
-        security_hardware_products = load_catalog_rows(kind="hardware", trust_view="All rows")
+        default_products = cached_catalog_rows("firewall", "All rows")
+        security_hardware_products = cached_catalog_rows("hardware", "All rows")
     else:
         default_products = json_default_products
         security_hardware_products = json_security_hardware_products
@@ -1407,6 +1530,8 @@ if "scm_boq_workbook_bytes" not in st.session_state:
     st.session_state.scm_boq_workbook_bytes = b""
 if "scm_boq_quality" not in st.session_state:
     st.session_state.scm_boq_quality = {}
+if "scm_summary_pdf_bytes" not in st.session_state:
+    st.session_state.scm_summary_pdf_bytes = b""
 if "loaded_project_name" not in st.session_state:
     st.session_state.loaded_project_name = ""
 
@@ -1515,6 +1640,11 @@ with st.sidebar:
                 st.session_state.reviewed_boq_df = pd.DataFrame(columns=DEFAULT_BOQ_COLUMNS)
                 st.session_state.boq_diagnostics = {}
                 st.session_state.boq_recommendations_df = pd.DataFrame()
+                st.session_state.scm_boq_df = pd.DataFrame()
+                st.session_state.scm_boq_diagnostics = pd.DataFrame()
+                st.session_state.scm_boq_workbook_bytes = b""
+                st.session_state.scm_boq_quality = {}
+                st.session_state.scm_summary_pdf_bytes = b""
 
             detected_type = extracted_req.get("detected_hardware_type") if extracted_req else None
             if (
@@ -1749,41 +1879,12 @@ with st.sidebar:
                             else None
                         )
                         template_bytes = validated_template.data if validated_template else None
-                        scm_df, scm_diag, scm_bytes, scm_quality = build_scm_boq_workbook_with_quality(sources, template_bytes=template_bytes)
-                        st.session_state.scm_boq_df = scm_df
-                        st.session_state.scm_boq_diagnostics = scm_diag
-                        st.session_state.scm_boq_workbook_bytes = scm_bytes
-                        st.session_state.scm_boq_quality = scm_quality
-                        st.session_state.scm_summary_pdf_bytes = build_rfp_summary_pdf_bytes(
-                            sources,
-                            ready_df=scm_df,
-                            diagnostics=scm_diag,
-                            quality_report=scm_quality,
-                            title="RFP And SCM Extraction Summary",
-                        )
-                        register_session_artifact(
-                            "scm_boq",
-                            "scm_boq",
-                            "scm_boq_generated.xlsx",
-                            scm_bytes,
-                            {
-                                "source_files": [source.name for source in sources],
-                                "quality": scm_quality,
-                                "rows": len(scm_df),
-                            },
-                        )
-                        register_session_artifact(
-                            "scm_summary",
-                            "rfp_summary",
-                            "rfp_summary_report.pdf",
-                            st.session_state.scm_summary_pdf_bytes,
-                            {"source_files": [source.name for source in sources], "quality": scm_quality},
-                        )
+                        scm_quality = generate_scm_session_artifacts(sources, template_bytes=template_bytes)
                         confidence = scm_quality.get("Confidence", "Unknown")
                         if confidence in {"Blocked", "Low"}:
-                            st.warning(f"SCM workbook generated with {len(scm_df)} final row(s), but confidence is {confidence}. Review missing-source guidance before using it.")
+                            st.warning(f"SCM workbook generated with {scm_quality.get('Final Rows', 0)} final row(s), but confidence is {confidence}. Review missing-source guidance before using it.")
                         else:
-                            st.success(f"SCM BOQ workbook generated with {len(scm_df)} final row(s). Confidence: {confidence}.")
+                            st.success(f"SCM BOQ workbook generated with {scm_quality.get('Final Rows', 0)} final row(s). Confidence: {confidence}.")
                     except Exception as exc:
                         write_audit_event(
                             "scm_boq_generation_failed",
@@ -2177,7 +2278,7 @@ else:
     min_firewall_filter = 0.0
 
 products = apply_product_filters(all_products, category_filter, manufacturer_filter, min_firewall_filter)
-recommendation = build_recommendation(requirement, products)
+recommendation = cached_firewall_recommendation(requirement, products)
 manufacturer_rankings = recommendation["manufacturer_rankings"]
 product_rankings = recommendation["product_rankings"]
 if selected_solution_type == "firewall":
@@ -2185,7 +2286,7 @@ if selected_solution_type == "firewall":
     hardware_manufacturer_rankings = []
     hardware_product_rankings = []
 else:
-    hardware_recommendation = build_hardware_recommendation(hardware_requirement, security_hardware_products)
+    hardware_recommendation = cached_hardware_recommendation(hardware_requirement, security_hardware_products)
     hardware_manufacturer_rankings = hardware_recommendation["manufacturer_rankings"]
     hardware_product_rankings = hardware_recommendation["product_rankings"]
 
@@ -2248,7 +2349,7 @@ clause_compliance_summary = clause_summary(clause_compliance)
 compliance_df = compliance_matrix(requirement, product_rankings[: min(3, len(product_rankings))])
 tco_table_rows = tco_rows(active_product_rankings)
 tco_decisions = tco_decision_rows(active_product_rankings)
-optimized_bundle_rows = optimize_bundle(
+optimized_bundle_rows = cached_optimized_bundle(
     (base_req.get("hardware_requirements", {}) if isinstance(base_req, dict) else {}),
     security_hardware_products,
     trusted_only=trusted_only,
@@ -2335,6 +2436,79 @@ with st.container(border=True):
     else:
         st.info("Upload one or more RFP PDFs to generate automatic recommendations for every detected hardware category.")
 
+if req_pdfs:
+    with st.container(border=True):
+        st.markdown("### SCM BOQ Output")
+        st.caption(
+            "Generate the SCM workbook directly from the RFP upload. For the most accurate costing sheet, upload the complete RFP package together with its BOQ, price schedule, or SCM template in the sidebar package uploader."
+        )
+        if st.button(
+            "Generate SCM BOQ from uploaded RFP",
+            key="generate_scm_from_requirement_main",
+            help="Extracts BOQ rows, categories, quantities, specifications, duplicate review, serial checks, and RAG evidence into the SCM workbook.",
+            disabled=not has_role("analyst", "admin"),
+        ):
+            with st.spinner("Generating SCM BOQ workbook from the uploaded RFP..."):
+                try:
+                    validated_sources = secure_uploaded_files(
+                        req_pdfs,
+                        purpose="scm_source_package",
+                        allowed_extensions=(".pdf",),
+                    )
+                    scm_quality = generate_scm_session_artifacts(
+                        [SourceFile(name=file.safe_name, data=file.data) for file in validated_sources]
+                    )
+                    confidence = scm_quality.get("Confidence", "Unknown")
+                    message = f"SCM BOQ workbook generated with {scm_quality.get('Final Rows', 0)} final row(s). Confidence: {confidence}."
+                    if confidence in {"Blocked", "Low"}:
+                        st.warning(message + " Review the quality gate before using it.")
+                    else:
+                        st.success(message)
+                except Exception as exc:
+                    write_audit_event(
+                        "scm_boq_generation_failed",
+                        {"error": str(exc), "traceback": traceback.format_exc(limit=8), "source_files": [file.name for file in req_pdfs]},
+                    )
+                    st.error(f"SCM BOQ generation failed: {exc}")
+        if st.session_state.get("scm_boq_quality"):
+            scm_quality = st.session_state["scm_boq_quality"]
+            output_cols = st.columns(4)
+            output_cols[0].metric("Status", scm_quality.get("Status", "Unknown"))
+            output_cols[1].metric("Confidence", scm_quality.get("Confidence", "Unknown"))
+            output_cols[2].metric("Final rows", scm_quality.get("Final Rows", 0))
+            output_cols[3].metric("Raw candidates", scm_quality.get("Raw Candidate Rows", 0))
+            if scm_quality.get("Issues"):
+                st.warning(scm_quality["Issues"])
+            if not st.session_state.scm_boq_df.empty:
+                st.dataframe(st.session_state.scm_boq_df.head(200), width="stretch", hide_index=True)
+                scm_allowed, scm_reason = release_allowed(
+                    st.session_state.get("governance_record_scm_boq"),
+                    st.session_state.scm_boq_workbook_bytes,
+                )
+                if approval_required() and scm_quality.get("Confidence") in {"Low", "Blocked"}:
+                    scm_allowed = False
+                    scm_reason = "SCM export is blocked until the quality review queue is resolved."
+                download_cols = st.columns(2)
+                with download_cols[0]:
+                    st.download_button(
+                        "Download SCM BOQ workbook",
+                        data=st.session_state.scm_boq_workbook_bytes,
+                        file_name="scm_boq_generated.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        disabled=not scm_allowed,
+                        help=scm_reason,
+                        key="download_main_scm_boq",
+                    )
+                with download_cols[1]:
+                    st.download_button(
+                        "Download RFP summary PDF",
+                        data=st.session_state.scm_summary_pdf_bytes,
+                        file_name="rfp_summary_report.pdf",
+                        mime="application/pdf",
+                        disabled=not bool(st.session_state.scm_summary_pdf_bytes),
+                        key="download_main_scm_summary",
+                    )
+
 with st.expander("Export, compliance, and project tools", expanded=False):
     downloads = st.columns(4)
     if active_is_firewall:
@@ -2399,9 +2573,9 @@ with st.expander("Export, compliance, and project tools", expanded=False):
                 "Product Ranking": pd.DataFrame(product_rows(product_rankings)),
                 "Active Manufacturer Ranking": pd.DataFrame(active_manufacturer_rows),
                 "Active Product Ranking": pd.DataFrame(active_product_rows),
-                "Firewall Type Recommendation": pd.DataFrame(build_firewall_type_recommendations(all_products, trusted_only=trusted_only)),
-                "RFP Bundle Recommendation": pd.DataFrame(build_bundle_recommendations(security_hardware_products, trusted_only=trusted_only)),
-                "Full Hardware Compliance": build_full_hardware_compliance(security_hardware_products, trusted_only=trusted_only),
+                "Firewall Type Recommendation": pd.DataFrame(cached_firewall_type_rows(all_products, trusted_only=trusted_only)),
+                "RFP Bundle Recommendation": pd.DataFrame(cached_bundle_rows(security_hardware_products, trusted_only=trusted_only)),
+                "Full Hardware Compliance": cached_full_hardware_compliance(security_hardware_products, trusted_only=trusted_only),
                 "Hardware Catalog Summary": pd.DataFrame(hardware_catalog_summary_rows(security_hardware_products)),
                 "Hardware Gaps": pd.DataFrame(hardware_gap_rows(hardware_requirement, security_hardware_products)),
                 "Shortlist Compliance": compliance_df,
@@ -2687,7 +2861,7 @@ with tabs[2]:
         """,
         unsafe_allow_html=True,
     )
-    extracted_profile_rows = build_extracted_firewall_profile_recommendations(
+    extracted_profile_rows = cached_extracted_profiles(
         base_req.get("firewall_profiles", []) if isinstance(base_req, dict) else [],
         all_products,
         trusted_only=trusted_only,
@@ -2715,7 +2889,7 @@ with tabs[2]:
             "text/csv",
         )
 
-    firewall_type_df = pd.DataFrame(build_firewall_type_recommendations(all_products, trusted_only=trusted_only))
+    firewall_type_df = pd.DataFrame(cached_firewall_type_rows(all_products, trusted_only=trusted_only))
     st.markdown("### Firewall Type Recommendations")
     st.dataframe(firewall_type_df, width="stretch", hide_index=True)
     st.download_button(
@@ -2725,7 +2899,7 @@ with tabs[2]:
         "text/csv",
     )
     st.markdown("### Non-Firewall Hardware Bundle")
-    bundle_df = pd.DataFrame(build_bundle_recommendations(security_hardware_products, trusted_only=trusted_only))
+    bundle_df = pd.DataFrame(cached_bundle_rows(security_hardware_products, trusted_only=trusted_only))
     st.dataframe(bundle_df, width="stretch", hide_index=True)
     bundle_cols = st.columns(3)
     ready_count = int((bundle_df["Ready"] == "Yes").sum()) if not bundle_df.empty else 0
@@ -2753,7 +2927,7 @@ with tabs[2]:
         )
     else:
         st.info("Upload a multi-hardware RFP or load the demo RFP to generate a dynamic optimized bundle.")
-    full_compliance_df = build_full_hardware_compliance(security_hardware_products, trusted_only=trusted_only)
+    full_compliance_df = cached_full_hardware_compliance(security_hardware_products, trusted_only=trusted_only)
     st.markdown("### Full Hardware Compliance")
     st.dataframe(full_compliance_df, width="stretch", hide_index=True)
     st.download_button(

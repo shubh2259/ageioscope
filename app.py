@@ -187,6 +187,20 @@ def register_session_artifact(key: str, artifact_type: str, artifact_name: str, 
     return record
 
 
+def apply_hosted_production_defaults() -> None:
+    """Prevent a public Render hostname from falling back to local bypass mode."""
+    try:
+        headers = st.context.headers
+    except Exception:
+        headers = {}
+    host = str(headers.get("X-Forwarded-Host", headers.get("Host", ""))).split(",", 1)[0].strip().lower()
+    if host.endswith(".onrender.com") or host.endswith(".render.com"):
+        os.environ.setdefault("APP_ENV", "production")
+
+
+apply_hosted_production_defaults()
+
+
 @st.cache_data(show_spinner=False)
 def cached_catalog_rows(kind: str, trust_view: str) -> list[dict[str, Any]]:
     """Keep tab reruns from rereading and decoding the full SQLite catalog."""
